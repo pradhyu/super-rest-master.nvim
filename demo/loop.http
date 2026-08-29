@@ -1,0 +1,40 @@
+# ============================================================================
+# rest-master.nvim — @loop Directive Demo
+# ============================================================================
+#
+# Directives:
+#   # @loop <interval> [max_count]
+#   # @loop-max <count>
+#
+# Examples:
+#   # @loop 500ms           (runs every 500ms, default max = 10)
+#   # @loop 1s 5            (runs every 1s for 5 iterations)
+#   # @loop 200ms max=4     (runs every 200ms for 4 iterations)
+#
+# Shortcuts:
+#   <leader>rr   Execute request (auto-starts loop if @loop is defined)
+#   <leader>rl   Explicitly run in loop mode (:RestLoop [interval] [max])
+#   <leader>rx   Stop/cancel active loop (:RestStop)
+#   x (in resp)  Stop active loop
+# ============================================================================
+
+### loop-default-10-runs
+# @name loop-default-10-runs
+# @loop 300ms
+# @expect status == 200
+# @expect body.status == "healthy"
+GET http://127.0.0.1:8765/health
+
+### loop-custom-5-runs
+# @name loop-custom-5-runs
+# @loop 200ms 5
+# @expect status == 200
+# @expect duration < 500ms
+GET http://127.0.0.1:8765/api/users
+
+### loop-slow-monitoring
+# @name loop-slow-monitoring
+# @loop 500ms max=4
+# @expect status == 200
+# @expect body.items exists
+GET http://127.0.0.1:8765/api/products

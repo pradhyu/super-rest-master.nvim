@@ -1,0 +1,30 @@
+# JSON Array Assertions Test Suite
+# Tests indexing, array length, membership (contains), not_empty, and array equality
+
+@host = http://127.0.0.1:8765
+
+### 1-test-array-length-and-indexing
+# Test array size, non-emptiness, and 0-based index property access
+# @expect 200
+# @expect body.users not empty
+# @expect body.users.length > 0
+# @expect body.users[0].id == 1
+# @expect body.users[0].name == "Alice Smith"
+# @expect body.users[0].role == "admin"
+# @expect body.users[1].name == "Bob Jones"
+GET @host/api/users
+
+### 2-test-array-membership-contains
+# Test if array contains specific string elements
+# @expect 200
+# @expect body.tags contains "hardware"
+# @expect body.tags contains "typing"
+# @expect body.tags contains "rgb"
+# @expect body.tags.length == 4
+GET @host/api/products/prod_101
+
+### 3-test-full-array-literal-match
+# Test exact array equality against JSON literal: ["hardware", "typing", "rgb", "hot-swap"]
+# @expect 200
+# @expect body.tags == ["hardware", "typing", "rgb", "hot-swap"]
+GET @host/api/products/prod_101

@@ -1,0 +1,64 @@
+# Products & Catalog API Suite
+# Covers GET with query filtering, POST with nested JSON, PUT, and DELETE
+
+@host = http://127.0.0.1:8765
+
+### 1-list-all-products
+# Retrieve full catalog
+GET @host/api/products
+
+### 2-filter-products-by-category-and-price
+# Filter products using query parameters
+GET @host/api/products?category=electronics&max_price=300
+
+### 3-get-product-by-id
+# Retrieve single product details
+GET @host/api/products/prod_101
+
+### 4-create-product-from-json-file
+# Create product using nested payload from external JSON file
+POST @host/api/products
+Content-Type: application/json
+
+< ./new_product.json
+
+### 5-create-product-inline-json
+# Create product with inline JSON payload
+POST @host/api/products
+Content-Type: application/json
+
+{
+  "title": "USB-C Multi-Port Hub (10-in-1)",
+  "category": "accessories",
+  "price": 59.99,
+  "stock": 100,
+  "tags": ["usb-c", "hub", "hdmi", "ethernet"],
+  "attributes": {
+    "pass_through_power_w": 100,
+    "hdmi_4k_60hz": true,
+    "sd_card_slot": true
+  }
+}
+
+### 6-update-product-put
+# Full replacement of product attributes
+PUT @host/api/products/prod_101
+Content-Type: application/json
+
+{
+  "title": "Ergonomic Mechanical Keyboard (V2 Updated)",
+  "category": "electronics",
+  "price": 169.99,
+  "stock": 35,
+  "tags": ["hardware", "typing", "rgb", "hot-swap"],
+  "attributes": {
+    "switch": "gateron-yellow",
+    "layout": "75%",
+    "wireless": true,
+    "battery_mah": 4000
+  }
+}
+
+### 7-delete-product
+# Delete product by ID
+DELETE @host/api/products/prod_103

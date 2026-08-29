@@ -1,0 +1,41 @@
+# Authentication & Token Lifecycle Workflow
+# Use <leader>rr or :RestRun to execute any request
+
+@host = http://127.0.0.1:8765
+@sample_jwt = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkFsaWNlIn0.test_sig
+
+### 1-login-with-inline-json
+# Authenticate and receive JWT + refresh token
+POST @host/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "lead_developer",
+  "password": "my_secure_dev_password_456"
+}
+
+### 2-login-from-external-file
+# Authenticate using payload loaded from JSON file
+POST @host/api/auth/login
+Content-Type: application/json
+
+< ./login_payload.json
+
+### 3-get-current-user-profile
+# Access protected resource using Bearer token
+GET @host/api/auth/me
+Authorization: Bearer @sample_jwt
+Accept: application/json
+
+### 4-test-unauthorized-access
+# Verify 401 response when token is missing
+GET @host/api/auth/me
+
+### 5-refresh-access-token
+# Exchange refresh token for new access token
+POST @host/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refresh_token": "rt_88921_secret_refresh"
+}

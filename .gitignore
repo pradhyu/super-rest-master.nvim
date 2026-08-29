@@ -1,0 +1,3 @@
+.rest-history/
+*.env.local
+http-client.private.env.json

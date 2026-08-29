@@ -1,0 +1,12 @@
+{
+  "amount": 9900,
+  "currency": "usd",
+  "payment_method": "pm_card_mastercard_4242",
+  "customer": "cus_acme_corp_8842",
+  "description": "Enterprise Subscription - Annual Plan",
+  "metadata": {
+    "plan_tier": "enterprise_plus",
+    "seats": 50,
+    "reseller_id": "res_77412"
+  }
+}

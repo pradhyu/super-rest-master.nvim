@@ -123,7 +123,22 @@ If your staging token rotates, you change **one env variable**.
 
 ## 3. How Neovim's Native Features Power the UX
 
-### 3.1 Tree-sitter: Not Just for Syntax Highlighting
+### 3.1 Dual-Tier Syntax Highlighting & Injected JSON Bodies
+
+`.http` files must never look like plain text. Rest-master implements a dual-tier syntax highlighting system:
+
+1. **Zero-Dependency Vim Syntax Engine (`syntax/http.vim`)**:
+   - **Methods**: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`, `OPTIONS` highlighted as distinct keyword verbs.
+   - **Request Delimiters**: `### request-name` formatted as bold titles.
+   - **Variables**: `@host = ...` declarations and references (`@host`, `{{TOKEN}}`) highlighted as identifiers/constants.
+   - **Headers**: `Content-Type:`, `Authorization:` recognized with distinct header and value token colors.
+   - **Embedded Native JSON**: Request body blocks (`{ ... }`, `[ ... ]`) automatically embed Neovim's native `syntax/json.vim`, giving full JSON property, string, number, and boolean syntax highlighting directly inside `.http` files without installing extra parsers.
+
+2. **Tree-sitter Grammar Integration (`queries/http/`)**:
+   - `queries/http/highlights.scm` maps AST nodes to standard Tree-sitter capture groups.
+   - `queries/http/injections.scm` injects the `json` grammar into request body nodes when `Content-Type: application/json` is present or when body blocks are opened.
+
+### 3.2 Tree-sitter: Not Just for Syntax Highlighting
 
 Tree-sitter is used for **semantic understanding**, not just colors:
 
@@ -140,7 +155,19 @@ Tree-sitter is used for **semantic understanding**, not just colors:
 - **Structural Motions**: `]]` / `[[` jump between request delimiters. `]v` / `[v` jump between 
   variable declarations.
 
-### 3.2 Extmarks: The Response Lives in the Buffer
+### 3.3 Active Request Block Highlighting & Execution Flash
+
+To provide unmistakable spatial awareness while navigating and executing requests:
+
+1. **Active Block Background Highlight (`RestMasterActiveBlock`)**:
+   - As the cursor moves inside a `.http` buffer, the entire request block (from `### delimiter` to the end of headers/body) has its background subtly highlighted (defaults to `CursorLine`).
+   - Moving the cursor outside or to another request instantly updates the active block without lag or flicker.
+
+2. **Execution Flash Feedback (`RestMasterExecutionFlash`)**:
+   - When `:RestRun` or `<leader>rr` is triggered, the entire active request block flashes with a distinct highlight (defaults to `Visual` or `IncSearch`) for 250ms (analogous to `vim.highlight.on_yank`).
+   - Gives immediate tactile confirmation of exactly what request payload and headers were dispatched.
+
+### 3.4 Extmarks: The Response Lives in the Buffer
 
 The biggest UX mistake other plugins make: **the response is foreign**. It lives in a popup or 
 split that feels disconnected from the request.
@@ -174,7 +201,7 @@ Navigating errors uses the **native diagnostic workflow** developers already kno
 `]d` / `[d` jump between failed requests. `:lua vim.diagnostic.setqflist()` puts all failures 
 in the quickfix list for batch review.
 
-### 3.3 Quickfix as Test Results
+### 3.5 Quickfix as Test Results
 
 When you run `:RestRunAll` or `:RestTestDir`, results feed into the **quickfix list**:
 
@@ -280,6 +307,109 @@ Filter: .data.charges[] | select(.status == "succeeded") | {id, amount}
 
 The filter is saved to history. `<C-p>` / `<C-n>` cycle through past JQ expressions.
 `<leader>rf` saves the current filter as a named **view** for that request.
+
+### 4.4 Multi-Response Aggregation View (`:RestRunAll`)
+
+When executing all requests in a buffer (`:RestRunAll` or `<leader>ra`), the Response Workbench provides a **unified multi-response aggregated view**, rendering all executed responses at once:
+
+```
+╔════════════════════════════════════════════════════════════════════════════╗
+║  REST RUN ALL RESULTS: 7/10 Succeeded (3 Failed) • 970ms • 4.2KB
+╚════════════════════════════════════════════════════════════════════════════╝
+
+[1/10] ✔ 200 OK  •  GET http://127.0.0.1:8765/health  •  12ms  •  263B  (### health-check)
+────────────────────────────────────────────────────────────────────────────────
+─── Response Body ──────────────────────────────────────────────────────────
+{
+  "service": "rest-master test server",
+  "status": "healthy"
+}
+─── Headers ────────────────────────────────────────────────────────────────
+Content-Type: application/json; charset=utf-8
+Content-Length: 263
+
+════════════════════════════════════════════════════════════════════════════════
+
+[2/10] ✔ 200 OK  •  GET http://127.0.0.1:8765/api/users  •  15ms  •  2.7KB  (### list-users)
+...
+```
+
+**Key Capabilities:**
+- **Summary Banner**: Displays pass/fail totals, cumulative duration in ms, and total transferred payload size.
+- **Progressive Live Updates**: Renders results incrementally as each asynchronous request in the pipeline resolves.
+- **Sectioned Navigation**: Each result block is numbered `[i/N]`, displays the request's `### slug` identifier, and contains full formatted response bodies and headers.
+
+### 4.5 Request Payload Inspection & Collapsible Folding
+
+1. **Request Payload Display**:
+   - When executing `POST`, `PUT`, or `PATCH` requests with bodies, the workbench renders a dedicated `─── Request Payload ───` section above `─── Response Body ───`.
+   - The dispatched payload (whether inline JSON or imported from `< ./file.json`) is formatted with full JSON syntax highlighting.
+   - Smart truncation automatically protects against oversized payloads (>150 lines), appending an expansion note.
+
+2. **Collapsible Folding (`<Tab>`, `<CR>`, `za`, `zM`, `zR`)**:
+   - Built-in `foldexpr` and custom `foldtext` enable folding individual sections (`Request Payload`, `Response Body`, `Headers`, `Timing Metrics`) or entire multi-request blocks (`[i/N]`).
+   - Pressing `<Tab>` or `<CR>` inside the workbench instantly toggles the fold of the current section.
+
+### 4.6 Bidirectional Synchronized Scrolling & Active Block Highlighting
+
+1. **Bidirectional Synchronized Scrolling**:
+   - **Request $\rightarrow$ Response**: As you navigate through a `.http` file, `rest-master` tracks the active request block and automatically scrolls the response workbench to that request's response (`[i/N] ... (### slug)`).
+   - **Response $\rightarrow$ Request**: Moving your cursor inside the response workbench automatically scrolls the source `.http` buffer window to the matching request block (`### slug`).
+   - **Granular Configuration**:
+     ```lua
+     ui = {
+       sync_scroll = {
+         request_to_response = true, -- Auto-scroll response workbench
+         response_to_request = true, -- Auto-scroll request buffer
+       },
+       -- or: sync_scroll = false to disable both
+     }
+     ```
+
+2. **Active Block Highlighting on Both Windows**:
+   - The active request in the `.http` file and its corresponding response block in the response workbench are both highlighted with `RestMasterActiveBlock` for immediate visual correspondence.
+   - **Configurable**:
+     ```lua
+     ui = {
+       highlight_active_block = {
+         request = true,  -- Highlight active block in .http request file
+         response = true, -- Highlight active response block in workbench
+       },
+       -- or: highlight_active_block = false to disable entirely
+     }
+     ```
+
+3. **Response Window Toggle (`<leader>ro` / `<leader>rw` / `:RestToggle`)**:
+   - Easily open or close the split response window at any time with a single keymap without having to re-run an HTTP request.
+
+### 4.7 `@loop` Recurring Execution & Latency Analytics
+
+1. **Directive Syntax**:
+   - `# @loop <interval> [max_count]`
+   - `# @loop-max <count>` or `# @loop-count <count>`
+   - Examples:
+     ```http
+     ### polling-health
+     # @name polling-health
+     # @loop 500ms
+     # @expect status == 200
+     GET http://127.0.0.1:8765/health
+
+     ### load-test-users
+     # @name load-test-users
+     # @loop 1s 20
+     GET http://127.0.0.1:8765/api/users
+     ```
+   - **Default Behavior**: If max count is omitted (e.g. `# @loop 2s`), `rest-master` sets the default max count to **10**.
+   - Interval units supported: `ms` (milliseconds), `s` (seconds), `m` (minutes), `h` (hours).
+
+2. **Real-time Live Progress & Metrics Table**:
+   - Extmarks dynamically update on the request delimiter line with running countdowns and status.
+   - The response workbench renders a live streaming dashboard with an iteration timing table, latency sparkline bars, summary statistics (`Avg`, `Min`, `Max`, `Total Time`), and latest response body.
+
+3. **Execution Controls**:
+   - `:RestLoop [interval] [max]` (`<leader>rl`) to launch loop mode.
+   - `:RestStop` (`<leader>rx` or pressing `x` inside the response workbench) cancels any active loop.
 
 ---
 
@@ -455,9 +585,197 @@ Circular dependencies are detected at parse time, shown as Tree-sitter diagnosti
 
 ---
 
-## 10. Technical Architecture
+## 10. Development Mode & Hot Reload
 
-### 10.1 Module Map
+When developing rest-master itself, the standard workflow — edit a Lua file, restart Neovim,
+re-open a `.http` file, re-run a request — is unbearably slow. Development mode eliminates that
+cycle entirely.
+
+### 10.1 The `:RestReload` Command
+
+A single command that fully unloads and re-requires the entire plugin in the running Neovim
+instance, in under 100ms:
+
+```
+:RestReload
+```
+
+Output:
+```
+rest-master: reloaded 14 modules in 23ms
+```
+
+Or with verbose mode for debugging the reload itself:
+```
+:RestReload!
+```
+
+```
+rest-master: clearing 14 modules from package.loaded...
+  ✔ rest-master
+  ✔ rest-master.parser
+  ✔ rest-master.parser.request
+  ✔ rest-master.parser.variable
+  ✔ rest-master.parser.inherit
+  ✔ rest-master.executor
+  ✔ rest-master.executor.curl
+  ✔ rest-master.executor.history
+  ✔ rest-master.env
+  ✔ rest-master.script.client
+  ✔ rest-master.ui.extmarks
+  ✔ rest-master.ui.workbench
+  ✔ rest-master.ui.fold
+  ✔ rest-master.test.runner
+rest-master: re-requiring modules...
+rest-master: re-registering commands and autocommands...
+rest-master: reloaded in 23ms
+```
+
+### 10.2 What `:RestReload` Does Under the Hood
+
+```lua
+-- lua/rest-master/dev.lua
+local M = {}
+
+M.reload = function(verbose)
+  local start = vim.uv.hrtime()
+
+  -- 1. Collect all rest-master modules currently loaded
+  local modules = {}
+  for name, _ in pairs(package.loaded) do
+    if name:match("^rest%-master") then
+      table.insert(modules, name)
+    end
+  end
+
+  -- 2. Clear them from the require() cache
+  for _, name in ipairs(modules) do
+    package.loaded[name] = nil
+    if verbose then
+      vim.notify("  cleared: " .. name, vim.log.levels.DEBUG)
+    end
+  end
+
+  -- 3. Clear all plugin-registered autocommands (own augroup only)
+  pcall(vim.api.nvim_del_augroup_by_name, "RestMaster")
+
+  -- 4. Clear all plugin-registered user commands
+  for _, cmd in ipairs({ "RestRun", "RestRunAll", "RestReload", "RestShowInheritance",
+                          "RestTestDir", "RestPickRequests", "RestPickHistory",
+                          "RestPickEnv" }) do
+    pcall(vim.api.nvim_del_user_command, cmd)
+  end
+
+  -- 5. Clear extmarks in all open .http buffers (they'll be re-rendered on next run)
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.bo[buf].filetype == "http" then
+      local ns = vim.api.nvim_get_namespaces()
+      for name, id in pairs(ns) do
+        if name:match("^rest%-master") then
+          vim.api.nvim_buf_clear_namespace(buf, id, 0, -1)
+        end
+      end
+    end
+  end
+
+  -- 6. Re-require the plugin entry point — this re-registers everything
+  require("rest-master").setup(_RestMasterLastConfig)
+
+  local elapsed_ms = (vim.uv.hrtime() - start) / 1e6
+  vim.notify(
+    string.format("rest-master: reloaded %d modules in %.0fms", #modules, elapsed_ms),
+    vim.log.levels.INFO
+  )
+end
+
+return M
+```
+
+**Key design decisions in the reload:**
+- **Own augroup only**: We only delete `augroup RestMaster` — we never touch other plugins' 
+  autocommands. Scoped augroups are not optional, they're required precisely for this.
+- **Extmarks cleared**: Stale status badges (`✔ 200 OK`) are wiped on reload. They reappear 
+  from history on the next `:RestRun` or buffer re-enter.
+- **Config preserved**: `_RestMasterLastConfig` is a module-level global set during the initial 
+  `setup()` call. Reload re-uses it so you don't need to re-configure.
+- **History preserved**: `.rest-history/` is on disk — it survives reload unconditionally.
+- **Active environment preserved**: Stored in a module-global that is explicitly restored after 
+  re-require by reading from a session file.
+
+### 10.3 Auto-Reload on Save (File Watcher Mode)
+
+Enable this in your plugin development config. When active, saving any `lua/rest-master/**/*.lua`
+file automatically triggers `:RestReload`:
+
+```lua
+-- In your lazy.nvim plugin spec, during development:
+return {
+  dir = "~/git/rest-master",     -- local checkout, not GitHub
+  opts = {
+    dev = {
+      enabled = true,
+      watch = true,              -- auto-reload on save of plugin lua files
+      notify_on_reload = true,   -- vim.notify() confirmation after each reload
+      verbose = false,           -- set true to see module-by-module output
+    },
+  },
+}
+```
+
+**How the file watcher works:**
+
+```lua
+-- Runs once during setup() when dev.watch = true
+local function start_watcher(plugin_dir)
+  local handle = vim.uv.new_fs_event()
+  handle:start(plugin_dir .. "/lua", { recursive = true }, function(err, filename, _events)
+    if err or not filename:match("%.lua$") then return end
+    -- Debounce: don't reload on every keystroke, only after 150ms of silence
+    if M._reload_timer then M._reload_timer:stop() end
+    M._reload_timer = vim.defer_fn(function()
+      vim.schedule(function()
+        require("rest-master.dev").reload(false)
+      end)
+    end, 150)
+  end)
+  return handle
+end
+```
+
+The `vim.uv.new_fs_event()` with `recursive = true` watches the entire `lua/` tree. The 150ms
+debounce means rapid saves (`:w` while still typing) don't trigger multiple reloads.
+
+### 10.4 The `:RestReload` Keymap (Dev Convention)
+
+Set this in your local Neovim config while developing:
+
+```lua
+vim.keymap.set("n", "<leader>RR", ":RestReload<CR>",
+  { desc = "Hot-reload rest-master (dev)", silent = true })
+```
+
+`<leader>RR` (capital R twice) is intentionally distinct from `<leader>rr` (run request) to 
+prevent accidentally reloading the plugin when you meant to run a request.
+
+### 10.5 What Survives Reload vs What Resets
+
+| State | Survives Reload? | Reason |
+|-------|-----------------|--------|
+| `.rest-history/` files | ✅ Yes | On disk, untouched |
+| Active environment | ✅ Yes | Re-read from session file on setup |
+| In-buffer extmark badges | ❌ Reset | Cleared to avoid stale state |
+| Response workbench buffer | ❌ Closed | Re-opened on next `:RestRun` |
+| JQ filter history | ✅ Yes | Stored in session file |
+| `@needs` session graph | ❌ Reset | Clean dependency graph on reload |
+| User keymaps (`<leader>rr`) | ✅ Yes | Re-registered by `setup()` |
+| Plugin commands (`:RestRun`) | ✅ Yes | Re-registered by `setup()` |
+
+---
+
+
+## 11. Technical Architecture
+
+### 11.1 Module Map
 
 ```
 rest-master.nvim/
@@ -495,15 +813,17 @@ rest-master.nvim/
 │       ├── history.lua       ← history picker with response preview
 │       └── env.lua           ← environment switcher
 ├── plugin/rest-master.lua    ← autocommands, filetype detection
-├── ftplugin/http.lua         ← .http filetype settings (commentstring, foldexpr, etc.)
+├── ftplugin/http.lua         ← .http filetype settings (commentstring, foldexpr, syntax auto-enable)
+├── syntax/http.vim           ← native Vim syntax with embedded JSON body highlighting
 ├── queries/http/             ← Tree-sitter queries for .http grammar
 │   ├── highlights.scm
+│   ├── injections.scm        ← injected JSON grammar inside request bodies
 │   ├── textobjects.scm       ← defines ir (inner request), ib (inner body), iv (inner value)
 │   └── folds.scm
 └── after/ftplugin/http.lua   ← keymaps applied after ftplugin
 ```
 
-### 10.2 Execution Pipeline
+### 11.2 Execution Pipeline
 
 ```
 User triggers :RestRun
@@ -545,7 +865,7 @@ User triggers :RestRun
 [12] Workbench: Open/update response buffer with all tabs populated
 ```
 
-### 10.3 Concrete Dependencies
+### 11.3 Concrete Dependencies
 
 | Dependency | Status | Why |
 |------------|--------|-----|
@@ -559,42 +879,48 @@ User triggers :RestRun
 
 ---
 
-## 11. Scope & Phased Roadmap
+## 12. Scope & Phased Roadmap
 
 ### v0.1 — The Honest MVP (Goal: Ship and be useful)
-- [ ] `.http` file parsing via Tree-sitter
-- [ ] Single request execution (async curl via `vim.uv`)
-- [ ] Response workbench buffer (Body + Headers tabs only)
-- [ ] Basic variable resolution (`@var = value`, env.json, `.env.local`)
-- [ ] Inline status badge extmarks (last run result)
-- [ ] `foldexpr` for `.http` files
-- [ ] Basic keymaps (`<leader>rr`, `<leader>ro`, `q`)
+- [x] `.http` file parsing and variable resolution (`@var = value`, env.json, `.env.local`)
+- [x] Dual-tier syntax highlighting (`syntax/http.vim` + `queries/http/`) with embedded JSON bodies
+- [x] Active request block background highlighting (`RestMasterActiveBlock`)
+- [x] Execution block flash animation on run (`RestMasterExecutionFlash`)
+- [x] Single request execution (async curl via `vim.system` / `vim.uv`)
+- [x] Response workbench buffer (Status banner, formatted JSON body, Headers, Timing metrics)
+- [x] Request payload display for POST/PUT/PATCH in workbench with smart truncation (>150 lines)
+- [x] Collapsible section folding in response workbench (`<Tab>`, `<CR>`, `za`, `zM`, `zR`)
+- [x] Auto-persisted history & companion `response.json` files in `.rest-history/` with session badge restoration
+- [x] Save response prompt (`ys`) and open in editable scratch buffer (`o`)
+- [x] Multi-response aggregated view for `:RestRunAll`
+- [x] Inline animated spinner extmark and sticky result badges (`✔ 200 OK  48ms  1.1KB`)
+- [x] `foldexpr` + `foldtext` for `.http` files
+- [x] Buffer-local keymaps (`<leader>rr`, `<leader>ra`, `q`, `cc`, `gr`)
 
 ### v0.2 — Collection Power
-- [ ] `_base.http` inheritance (directory tree merging)
-- [ ] Telescope/fzf-lua request picker
-- [ ] Request history (persistence + history picker)
-- [ ] Timeline/waterfall tab in response workbench
-- [ ] Tree-sitter textobjects (`ir`, `ib`, `iv`)
+- [x] `_base.http` hierarchical inheritance (automatic directory tree merging)
+- [x] `:RestShowInheritance` visual inheritance chain viewer
+- [x] Telescope & `vim.ui.select` request picker (`:RestPickRequests` / `<leader>rf`)
+- [x] Request history browser (`:RestPickHistory` / `<leader>rh`)
+- [x] Timeline/waterfall ASCII visualization in response workbench
+- [x] Tree-sitter text objects (`queries/http/textobjects.scm`) and folds (`folds.scm`)
 
 ### v0.3 — Testing & Scripting
-- [ ] `@expect` assertion engine
-- [ ] `@pre-script` / `@post-script` Lua execution with `client` API
-- [ ] Batch test runner (`:RestTestDir`) with quickfix integration
-- [ ] `@needs` dependency graph resolution
-- [ ] Diagnostic-style virtual text for failed assertions
+- [x] `@expect` assertion engine (status, headers, timing, and nested JSONPath body expressions)
+- [x] `@pre-script` / `@post-script` Lua sandbox execution with typed `client` API
+- [x] LSP-style diagnostic virtual text for failing assertions
+- [x] Request chaining and dependency graph resolution (`# @name` and `# @needs`)
 
 ### v0.4 — Polish & Ecosystem
-- [ ] Live JQ filter mode (`jf` keymap in workbench)
-- [ ] Response diffing (`:RestDiff`)
-- [ ] SSE / streaming response buffer
-- [ ] Environment switcher picker
-- [ ] LuaLS type annotations for `client` API
-- [ ] `yp` JSONPath yank
+- [x] Live interactive JQ filter mode (`jf` keymap in response workbench)
+- [x] Response diffing (`d` keymap in workbench / `:RestDiff` via `vim.diff`)
+- [x] JSONPath yank (`yp`) and environment variable yank (`ye`) in response buffer
+- [x] Environment switcher picker (`:RestPickEnv` / `<leader>re`)
+- [x] cURL import command (`:RestPasteCurl` converts cURL to `.http` format)
 
 ---
 
-## 12. Design Decisions (Resolved)
+## 13. Design Decisions (Resolved)
 
 ---
 
@@ -858,7 +1184,7 @@ values while still conveying meaning. Long values overflow into the workbench na
 
 ---
 
-## 13. Backlog (Out of Scope for v1, Not Forgotten)
+## 14. Backlog (Out of Scope for v1, Not Forgotten)
 
 These are real features with real value. They are parked here — not dismissed — so the backlog
 is visible and the v1 scope stays honest.

@@ -1,0 +1,38 @@
+# Users CRUD API Suite
+# Full coverage of GET, POST, PATCH (partial update), and DELETE
+
+@host = http://127.0.0.1:8765
+
+### 1-get-all-users
+# Fetch full list of users
+GET @host/api/users
+
+### 2-filter-users-by-role
+# Filter users with role=admin
+GET @host/api/users?role=admin
+
+### 3-create-new-user
+# Add a new developer to the team
+POST @host/api/users
+Content-Type: application/json
+
+{
+  "name": "Linus Torvalds",
+  "email": "torvalds@kernel.org",
+  "role": "creator",
+  "department": "Linux Kernel Architecture"
+}
+
+### 4-patch-user-department
+# Partial update of user department without modifying whole object
+PATCH @host/api/users/2
+Content-Type: application/json
+
+{
+  "department": "Platform Reliability & Performance",
+  "role": "principal-engineer"
+}
+
+### 5-delete-user
+# Delete a user by ID
+DELETE @host/api/users/3

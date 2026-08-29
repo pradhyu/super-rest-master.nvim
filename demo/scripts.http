@@ -1,0 +1,35 @@
+# Lua Pre-Script & Post-Script Automation Suite
+# Demonstrates dynamic header injection and environment variable chaining
+
+@host = http://127.0.0.1:8765
+
+### 1-login-and-save-token-post-script
+# Post-script captures JWT token and sets it in client environment
+POST @host/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "lead_developer",
+  "password": "my_secure_dev_password_456"
+}
+
+# @post-script
+if response.status == 200 then
+  client.env.set("saved_jwt", response.body.token)
+  client.notify("Successfully authenticated and captured JWT token!")
+end
+# @end-post-script
+
+### 2-dynamic-timestamp-header-pre-script
+# Pre-script injects dynamic timestamp and unique request ID
+# @pre-script
+request.headers["X-Request-Timestamp"] = tostring(os.time())
+request.headers["X-Random-Nonce"] = "nonce-" .. tostring(math.random(1000, 9999))
+# @end-pre-script
+
+POST @host/api/echo
+Content-Type: application/json
+
+{
+  "message": "Testing Lua pre-request dynamic headers"
+}

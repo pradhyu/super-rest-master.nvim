@@ -1,0 +1,19 @@
+{
+  "title": "Developer Standing Desk Pro",
+  "category": "furniture",
+  "price": 549.00,
+  "stock": 25,
+  "tags": [
+    "desk",
+    "ergonomic",
+    "motorized",
+    "office"
+  ],
+  "attributes": {
+    "motor_count": 2,
+    "memory_presets": 4,
+    "max_height_cm": 125,
+    "min_height_cm": 65,
+    "cable_tray_included": true
+  }
+}

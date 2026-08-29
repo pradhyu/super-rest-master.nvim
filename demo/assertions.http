@@ -1,0 +1,38 @@
+# REST Assertions Test Suite
+# Run with <leader>rr or :RestRun on any request to see pass/fail assertions!
+
+@host = http://127.0.0.1:8765
+
+### 1-test-status-and-timing
+# @expect 200
+# @expect time < 500ms
+# @expect header["Content-Type"] contains "application/json"
+GET @host/health
+
+### 2-test-nested-body-properties
+# @expect 200
+# @expect body.id == 1
+# @expect body.name == "Alice Smith"
+# @expect body.role == "admin"
+# @expect body.department == "Engineering"
+GET @host/api/users/1
+
+### 3-test-post-creation-assertions
+# @expect 201
+# @expect body.id != nil
+# @expect body.name == "Alan Turing"
+# @expect body.role == "cryptographer"
+POST @host/api/users
+Content-Type: application/json
+
+{
+  "name": "Alan Turing",
+  "email": "turing@bletchley.ac.uk",
+  "role": "cryptographer"
+}
+
+### 4-test-failing-assertion-demonstration
+# Notice how failure diagnostic is flagged on the exact line and in the workbench!
+# @expect 200
+# @expect body.role == "super-admin-wrong-expectation"
+GET @host/api/users/2

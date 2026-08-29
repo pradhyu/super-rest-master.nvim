@@ -1,0 +1,32 @@
+# Request Chaining & Dependency Graph Suite
+# Demonstrates # @needs dependency resolution and dynamic {{slug.body.path}} interpolation
+
+@host = http://127.0.0.1:8765
+
+### login
+# @name login
+# Authenticates and produces token + user payload
+# @expect 200
+# @expect body.token exists
+POST @host/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "lead_developer",
+  "password": "my_secure_dev_password_456"
+}
+
+### get-profile-chained
+# @needs login
+# Uses dynamically extracted token from login request result!
+# @expect 200
+# @expect body.user_id exists
+GET @host/api/auth/me
+Authorization: Bearer {{login.body.token}}
+
+### get-user-by-chained-id
+# @needs login
+# Uses dynamically extracted user ID from login response body!
+# @expect 200
+GET @host/api/users/{{login.body.user.id}}
+Authorization: Bearer {{login.body.token}}

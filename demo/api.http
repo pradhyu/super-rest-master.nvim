@@ -1,0 +1,71 @@
+# rest-master.nvim — Interactive Test & Demo Suite
+# Run requests using <leader>rr or :RestRun with cursor inside any block.
+
+@host = http://127.0.0.1:8765
+@token = dev_secret_token_abc123
+
+### health-check
+# Test basic GET request
+GET @host/health
+Accept: application/json
+
+### list-users
+# Fetch list of all users
+GET @host/api/users
+
+### get-single-user
+# Get user by ID
+GET @host/api/users/1
+
+### create-user-inline-json
+# POST request with inline JSON payload
+POST @host/api/users
+Content-Type: application/json
+
+{
+  "name": "Ada Lovelace",
+  "email": "ada@computing.org",
+  "role": "first-programmer"
+}
+
+### create-user-from-file
+# POST request importing JSON from external file
+POST @host/api/users
+Content-Type: application/json
+
+< ./sample_user.json
+
+### echo-request-with-headers
+# Echo back headers, method, and JSON body
+POST @host/api/echo
+Content-Type: application/json
+X-Client: rest-master.nvim
+X-Request-Id: req-987654321
+
+{
+  "project": "rest-master.nvim",
+  "status": "ready-to-ship",
+  "features": [
+    "extmark-badges",
+    "workbench-split",
+    "async-curl",
+    "json-prettifier"
+  ]
+}
+
+### protected-endpoint-authorized
+# Test authorization header with token variable
+GET @host/api/protected
+Authorization: Bearer @token
+
+### protected-endpoint-unauthorized
+# Test 401 Unauthorized response
+GET @host/api/protected
+
+### slow-request-spinner-test
+# 400ms delay to observe live animated extmark spinner
+GET @host/api/slow
+
+### server-error-test
+# Test 500 server error handling
+GET @host/api/error

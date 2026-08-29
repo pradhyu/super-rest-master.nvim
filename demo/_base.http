@@ -1,0 +1,10 @@
+# Global collection base configuration
+# Automatically inherited by all .http files in this folder and subfolders!
+
+@host = http://127.0.0.1:8765
+@token = dev_secret_token_abc123
+
+# Default shared headers
+Accept: application/json
+X-Client: rest-master.nvim/1.0
+X-Environment: development

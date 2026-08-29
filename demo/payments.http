@@ -1,0 +1,33 @@
+# Payments & Stripe-style API Workflow
+# Tests charges, payment intents, and metadata
+
+@host = http://127.0.0.1:8765
+@stripe_key = rk_test_51Mz89723KJHskdf8923
+
+### 1-list-charges
+# Retrieve recent transactions
+GET @host/api/payments/charges
+Authorization: Bearer @stripe_key
+Accept: application/json
+
+### 2-create-charge-inline
+# Process a standard charge with inline JSON
+POST @host/api/payments/charges
+Authorization: Bearer @stripe_key
+Content-Type: application/json
+
+{
+  "amount": 2500,
+  "currency": "usd",
+  "payment_method": "pm_card_visa_4242",
+  "customer": "cus_john_doe_99",
+  "description": "Monthly Pro Developer Subscription"
+}
+
+### 3-create-enterprise-charge-from-file
+# Process enterprise charge using external JSON payload
+POST @host/api/payments/charges
+Authorization: Bearer @stripe_key
+Content-Type: application/json
+
+< ./charge.json
