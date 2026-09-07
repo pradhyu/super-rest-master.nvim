@@ -4,13 +4,35 @@ M._watcher      = nil
 M._reload_timer = nil
 
 local COMMANDS = {
-  "RestRun", "RestRunAll", "RestReload",
-  "RestShowInheritance", "RestPickRequests",
-  "RestPickHistory", "RestPickEnv",
+  "RestRun",
+  "RestRunAll",
+  "RestReload",
+  "RestShowInheritance",
+  "RestPickRequests",
+  "RestPickHistory",
+  "RestFileHistory",
+  "RestPickEnv",
+  "RestPasteCurl",
+  "RestTestDir",
+  "RestHistoryClear",
+  "RestToggle",
+  "RestLoop",
+  "RestStop",
+  "RestOpenFile",
 }
 
+local function get_plugin_dir()
+  local source = debug.getinfo(1, "S").source
+  if source:sub(1, 1) == "@" then
+    source = source:sub(2)
+  end
+  local dev_dir = vim.fs.dirname(source)
+  local lua_dir = vim.fs.dirname(dev_dir)
+  return vim.fs.dirname(lua_dir)
+end
+
 ---Unload all rest-master modules, re-register everything, report timing.
----@param verbose boolean Show each module as it clears
+---@param verbose? boolean Show each module as it clears
 function M.reload(verbose)
   local start = vim.uv.hrtime()
 
@@ -58,9 +80,14 @@ function M.reload(verbose)
 
   -- 6. Re-require with stored config
   local cfg = _RestMasterLastConfig or {}
-  local ok, err = pcall(require("rest-master").setup, cfg)
+  local ok, rest_master = pcall(require, "rest-master")
   if not ok then
-    vim.notify("rest-master: reload FAILED — " .. tostring(err), vim.log.levels.ERROR)
+    vim.notify("rest-master: reload FAILED — " .. tostring(rest_master), vim.log.levels.ERROR)
+    return
+  end
+  local setup_ok, setup_err = pcall(rest_master.setup, cfg)
+  if not setup_ok then
+    vim.notify("rest-master: reload setup FAILED — " .. tostring(setup_err), vim.log.levels.ERROR)
     return
   end
 
@@ -76,17 +103,28 @@ function M.reload(verbose)
   end
 
   local elapsed_ms = (vim.uv.hrtime() - start) / 1e6
-  vim.notify(
-    string.format("rest-master: reloaded %d modules in %.0fms", #modules, elapsed_ms),
-    vim.log.levels.INFO
-  )
+  local notify = true
+  if cfg.dev and cfg.dev.notify_on_reload == false then
+    notify = false
+  end
+  if notify then
+    vim.notify(
+      string.format("rest-master: reloaded %d modules in %.0fms", #modules, elapsed_ms),
+      vim.log.levels.INFO
+    )
+  end
 end
 
 ---Start watching the plugin lua/ directory for changes and auto-reload on save.
----@param plugin_dir string Absolute path to the plugin root (where lua/ lives)
+---@param plugin_dir? string Absolute path to the plugin root (where lua/ lives)
 function M.start_watcher(plugin_dir)
-  if M._watcher then
+  if _RestMasterWatcher or M._watcher then
     M.stop_watcher()
+  end
+
+  plugin_dir = plugin_dir or get_plugin_dir()
+  if not plugin_dir or plugin_dir == "" or plugin_dir == "." then
+    return
   end
 
   local watch_path = plugin_dir .. "/lua"
@@ -100,6 +138,11 @@ function M.start_watcher(plugin_dir)
     if fs_err or not filename or not filename:match("%.lua$") then return end
 
     -- Debounce: cancel any pending reload, restart the 150ms timer
+    if _RestMasterReloadTimer then
+      _RestMasterReloadTimer:stop()
+      _RestMasterReloadTimer:close()
+      _RestMasterReloadTimer = nil
+    end
     if M._reload_timer then
       M._reload_timer:stop()
       M._reload_timer = nil
@@ -113,6 +156,7 @@ function M.start_watcher(plugin_dir)
         end
       end)
     end, 150)
+    _RestMasterReloadTimer = M._reload_timer
   end)
 
   if not started then
@@ -122,17 +166,42 @@ function M.start_watcher(plugin_dir)
   end
 
   M._watcher = handle
+  _RestMasterWatcher = handle
+end
+
+---Alias for start_watcher (called by setup() when dev.watch = true)
+---@param plugin_dir? string
+function M.watch(plugin_dir)
+  return M.start_watcher(plugin_dir)
 end
 
 ---Stop the file watcher and any pending reload timer.
 function M.stop_watcher()
+  if _RestMasterReloadTimer then
+    pcall(function()
+      _RestMasterReloadTimer:stop()
+      _RestMasterReloadTimer:close()
+    end)
+    _RestMasterReloadTimer = nil
+  end
   if M._reload_timer then
-    M._reload_timer:stop()
+    pcall(function()
+      M._reload_timer:stop()
+    end)
     M._reload_timer = nil
   end
+  if _RestMasterWatcher then
+    pcall(function()
+      _RestMasterWatcher:stop()
+      _RestMasterWatcher:close()
+    end)
+    _RestMasterWatcher = nil
+  end
   if M._watcher then
-    M._watcher:stop()
-    M._watcher:close()
+    pcall(function()
+      M._watcher:stop()
+      M._watcher:close()
+    end)
     M._watcher = nil
   end
 end
