@@ -6,6 +6,8 @@ Every other REST plugin in Neovim is a GUI tool wedged into a split buffer.
 `super-rest-master` starts from Neovim's own primitives: extmarks, Tree-sitter text objects,  
 quickfix, folds, and Telescope — and builds a REST client around them.
 
+![super-rest-master.nvim in action — inline extmark status badges, @expect assertions, active request highlighting, and the split response workbench](./assets/screenshot.png)
+
 ---
 
 ## Install
