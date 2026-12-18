@@ -1,5 +1,5 @@
-local extmarks  = require("rest-master.ui.extmarks")
-local workbench = require("rest-master.ui.workbench")
+local extmarks  = require("super-rest-master.ui.extmarks")
+local workbench = require("super-rest-master.ui.workbench")
 
 local M = {}
 
@@ -89,7 +89,7 @@ function M.start_loop(req)
   M._active_loops[bufnr] = state
 
   local mark_line = req.delimiter_line - 1
-  local executor = require("rest-master.executor")
+  local executor = require("super-rest-master.executor")
 
   local function step()
     if not state.is_running then return end
@@ -157,7 +157,7 @@ function M.start_loop(req)
         end)
 
         vim.notify(
-          string.format("rest-master: ✔ Completed loop [%s] (%d/%d runs, avg: %dms)", req.slug, #state.records, state.max_count, state.stats.avg_ms),
+          string.format("super-rest-master: ✔ Completed loop [%s] (%d/%d runs, avg: %dms)", req.slug, #state.records, state.max_count, state.stats.avg_ms),
           vim.log.levels.INFO
         )
       end
@@ -165,7 +165,7 @@ function M.start_loop(req)
   end
 
   vim.notify(
-    string.format("rest-master: Starting @loop [%s] (running %d times every %s)...", req.slug, max_count, raw_interval),
+    string.format("super-rest-master: Starting @loop [%s] (running %d times every %s)...", req.slug, max_count, raw_interval),
     vim.log.levels.INFO
   )
   step()
@@ -195,7 +195,7 @@ function M.stop_loop(bufnr)
     end)
 
     M._active_loops[bufnr] = nil
-    vim.notify(string.format("rest-master: ⏹ Stopped loop [%s] at iteration %d/%d", state.req.slug, #state.records, state.max_count), vim.log.levels.WARN)
+    vim.notify(string.format("super-rest-master: ⏹ Stopped loop [%s] at iteration %d/%d", state.req.slug, #state.records, state.max_count), vim.log.levels.WARN)
   end
 end
 

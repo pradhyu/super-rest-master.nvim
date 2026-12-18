@@ -1,4 +1,4 @@
-local history_mod = require("rest-master.executor.history")
+local history_mod = require("super-rest-master.executor.history")
 
 local M = {}
 
@@ -47,7 +47,7 @@ local function find_active_http_buf()
   end
 
   -- Check workbench _last_req
-  local ok, wb = pcall(require, "rest-master.ui.workbench")
+  local ok, wb = pcall(require, "super-rest-master.ui.workbench")
   if ok and wb._last_req and wb._last_req.buf_name and wb._last_req.buf_name ~= "" then
     local stem = vim.fn.fnamemodify(wb._last_req.buf_name, ":t:r")
     return wb._last_req.buf_name, stem
@@ -131,7 +131,7 @@ end
 function M.pick_requests()
   local items = M.collect_all_requests()
   if #items == 0 then
-    vim.notify("rest-master: No requests found in current project", vim.log.levels.WARN)
+    vim.notify("super-rest-master: No requests found in current project", vim.log.levels.WARN)
     return
   end
 
@@ -225,12 +225,12 @@ function M.pick_slug_history(buf_name, slug)
     end,
   }, function(choice)
     if choice and choice.data then
-      local workbench = require("rest-master.ui.workbench")
+      local workbench = require("super-rest-master.ui.workbench")
       local req = choice.data.request
       local res = choice.data.response
       local assertions = choice.data.assertions
       workbench.render(req, res, function()
-        require("rest-master.executor").run_at_cursor()
+        require("super-rest-master.executor").run_at_cursor()
       end, assertions)
       vim.notify(string.format("Loaded run: %s %s [%s]", choice.method, choice.slug, choice.timestamp), vim.log.levels.INFO)
     end
@@ -240,12 +240,12 @@ end
 ---Step to previous (-1) or next (+1) run in history for current slug
 ---@param step integer -1 for older run, +1 for newer run
 function M.step_history(step)
-  local wb = require("rest-master.ui.workbench")
+  local wb = require("super-rest-master.ui.workbench")
   local slug = wb.get_slug_at_workbench_cursor()
   local buf_name = wb._last_req and wb._last_req.buf_name or ""
   local runs = history_mod.list_runs(buf_name, slug)
   if #runs <= 1 then
-    vim.notify("rest-master: No other historical runs recorded for " .. (slug or "request"), vim.log.levels.INFO)
+    vim.notify("super-rest-master: No other historical runs recorded for " .. (slug or "request"), vim.log.levels.INFO)
     return
   end
 
@@ -260,16 +260,16 @@ function M.step_history(step)
 
   local next_idx = cur_idx + step
   if next_idx < 1 then
-    vim.notify("rest-master: Already at oldest recorded run (" .. runs[1].timestamp .. ")", vim.log.levels.INFO)
+    vim.notify("super-rest-master: Already at oldest recorded run (" .. runs[1].timestamp .. ")", vim.log.levels.INFO)
     return
   elseif next_idx > #runs then
-    vim.notify("rest-master: Already at newest recorded run (" .. runs[#runs].timestamp .. ")", vim.log.levels.INFO)
+    vim.notify("super-rest-master: Already at newest recorded run (" .. runs[#runs].timestamp .. ")", vim.log.levels.INFO)
     return
   end
 
   local chosen = runs[next_idx]
   wb.render(chosen.request, chosen.response, function()
-    require("rest-master.executor").run_at_cursor()
+    require("super-rest-master.executor").run_at_cursor()
   end, chosen.assertions)
   vim.notify(string.format("Showing history run [%d/%d]: %s", next_idx, #runs, chosen.timestamp), vim.log.levels.INFO)
 end
@@ -281,7 +281,7 @@ function M.pick_history(file_only)
   local hist_root = history_mod.get_history_dir(active_bufname)
 
   if vim.fn.isdirectory(hist_root) == 0 then
-    vim.notify("rest-master: No history directory found at " .. hist_root, vim.log.levels.WARN)
+    vim.notify("super-rest-master: No history directory found at " .. hist_root, vim.log.levels.WARN)
     return
   end
 
@@ -306,7 +306,7 @@ function M.pick_history(file_only)
   end
 
   if #history_files == 0 then
-    vim.notify("rest-master: No history records found in " .. hist_root, vim.log.levels.WARN)
+    vim.notify("super-rest-master: No history records found in " .. hist_root, vim.log.levels.WARN)
     return
   end
 
@@ -351,21 +351,21 @@ function M.pick_history(file_only)
     end,
   }, function(choice)
     if choice and choice.data then
-      local workbench = require("rest-master.ui.workbench")
+      local workbench = require("super-rest-master.ui.workbench")
       local req = choice.data.request
       local res = choice.data.response
       local assertions = choice.data.assertions
       workbench.render(req, res, function()
-        require("rest-master.executor").run_at_cursor()
+        require("super-rest-master.executor").run_at_cursor()
       end, assertions)
-      vim.notify(string.format("rest-master: Loaded run [%s] from %s", choice.slug, choice.timestamp), vim.log.levels.INFO)
+      vim.notify(string.format("super-rest-master: Loaded run [%s] from %s", choice.slug, choice.timestamp), vim.log.levels.INFO)
     end
   end)
 end
 
 ---Pick active environment from http-client.env.json
 function M.pick_env()
-  local cfg = require("rest-master")._config or {}
+  local cfg = require("super-rest-master")._config or {}
   local envs = {}
 
   for _, fname in ipairs(cfg.env and cfg.env.files or { "http-client.env.json" }) do
@@ -399,7 +399,7 @@ function M.pick_env()
     end,
   }, function(choice)
     if choice then
-      require("rest-master.env").set_active_env(choice)
+      require("super-rest-master.env").set_active_env(choice)
       vim.notify("REST Environment switched to: " .. choice, vim.log.levels.INFO)
     end
   end)

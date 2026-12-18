@@ -77,7 +77,7 @@ end
 ---@param cmd string[]
 ---@return RestResponse
 function M.parse_curl_output(stdout, cmd)
-  local TIMING_DELIMITER = "\n---REST_MASTER_TIMING---\n"
+  local TIMING_DELIMITER = "\n---SUPER_REST_MASTER_TIMING---\n"
   local parts = vim.split(stdout, TIMING_DELIMITER, { plain = true })
   local http_output = parts[1] or ""
   local timing_raw = parts[2] or ""
@@ -167,7 +167,7 @@ end
 ---@param req RestRequest
 ---@param callback fun(res: RestResponse)
 function M.execute(req, callback)
-  local cfg = require("rest-master")._config or {}
+  local cfg = require("super-rest-master")._config or {}
   local req_cfg = cfg.request or {}
 
   local cmd = {
@@ -176,7 +176,7 @@ function M.execute(req, callback)
     "-S",
     "-i",
     "-X", req.method,
-    "--write-out", "\n---REST_MASTER_TIMING---\n%{json}",
+    "--write-out", "\n---SUPER_REST_MASTER_TIMING---\n%{json}",
   }
 
   if req_cfg.follow_redirects ~= false then

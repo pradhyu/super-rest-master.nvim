@@ -21,7 +21,7 @@ local function safe_call(fn, ...)
   local args = { ... }
   local ok, err = pcall(fn, unpack(args))
   if not ok then
-    vim.notify("rest-master error: " .. tostring(err), vim.log.levels.ERROR)
+    vim.notify("super-rest-master error: " .. tostring(err), vim.log.levels.ERROR)
   end
 end
 
@@ -71,7 +71,7 @@ local function parse_curl_to_http(curl_str)
     -- Prettify if JSON
     local ok_json, pretty_json = pcall(function()
       local decoded = vim.json.decode(body)
-      return require("rest-master.executor.curl").prettify_json(body)
+      return require("super-rest-master.executor.curl").prettify_json(body)
     end)
     if ok_json and pretty_json ~= "" then
       for _, bl in ipairs(vim.split(pretty_json, "\n", { plain = true })) do
@@ -93,39 +93,39 @@ function M.setup()
   end
 
   vim.api.nvim_create_user_command("RestRun", function()
-    safe_call(require("rest-master.executor").run_at_cursor)
+    safe_call(require("super-rest-master.executor").run_at_cursor)
   end, { desc = "Run REST request at cursor" })
 
   vim.api.nvim_create_user_command("RestRunAll", function()
-    safe_call(require("rest-master.executor").run_all)
+    safe_call(require("super-rest-master.executor").run_all)
   end, { desc = "Run all REST requests in buffer" })
 
   vim.api.nvim_create_user_command("RestToggle", function()
-    safe_call(require("rest-master.ui.workbench").toggle)
+    safe_call(require("super-rest-master.ui.workbench").toggle)
   end, { desc = "Toggle REST response workbench window" })
 
   vim.api.nvim_create_user_command("RestReload", function(opts)
-    safe_call(require("rest-master.dev").reload, opts.bang)
-  end, { bang = true, desc = "Hot-reload rest-master (! for verbose output)" })
+    safe_call(require("super-rest-master.dev").reload, opts.bang)
+  end, { bang = true, desc = "Hot-reload super-rest-master (! for verbose output)" })
 
   vim.api.nvim_create_user_command("RestShowInheritance", function()
-    safe_call(require("rest-master.parser.inherit").show_chain)
+    safe_call(require("super-rest-master.parser.inherit").show_chain)
   end, { desc = "Show _base.http inheritance chain for current buffer" })
 
   vim.api.nvim_create_user_command("RestPickRequests", function()
-    safe_call(require("rest-master.pickers").pick_requests)
+    safe_call(require("super-rest-master.pickers").pick_requests)
   end, { desc = "Fuzzy find a request in the collection" })
 
   vim.api.nvim_create_user_command("RestPickHistory", function()
-    safe_call(require("rest-master.pickers").pick_history, false)
+    safe_call(require("super-rest-master.pickers").pick_history, false)
   end, { desc = "Browse all project request run history" })
 
   vim.api.nvim_create_user_command("RestFileHistory", function()
-    safe_call(require("rest-master.pickers").pick_history, true)
+    safe_call(require("super-rest-master.pickers").pick_history, true)
   end, { desc = "Browse request run history for the active file" })
 
   vim.api.nvim_create_user_command("RestPickEnv", function()
-    safe_call(require("rest-master.pickers").pick_env)
+    safe_call(require("super-rest-master.pickers").pick_env)
   end, { desc = "Switch active REST environment" })
 
   vim.api.nvim_create_user_command("RestPasteCurl", function(opts)
@@ -138,7 +138,7 @@ function M.setup()
     end
 
     if not curl_input or not curl_input:match("curl") then
-      vim.notify("rest-master: Clipboard does not contain a valid curl command", vim.log.levels.WARN)
+      vim.notify("super-rest-master: Clipboard does not contain a valid curl command", vim.log.levels.WARN)
       return
     end
 
@@ -151,26 +151,26 @@ function M.setup()
 
   vim.api.nvim_create_user_command("RestTestDir", function(opts)
     local dir = opts.args ~= "" and opts.args or vim.fn.getcwd()
-    safe_call(require("rest-master.executor").test_directory, dir)
+    safe_call(require("super-rest-master.executor").test_directory, dir)
   end, { nargs = "?", complete = "dir", desc = "Run all @expect tests in directory with quickfix integration" })
 
   vim.api.nvim_create_user_command("RestLoop", function(opts)
     local args = vim.split(opts.args or "", "%s+", { trimempty = true })
     local interval = args[1]
     local max_count = args[2] and tonumber(args[2]) or nil
-    safe_call(require("rest-master.executor").run_loop_at_cursor, interval, max_count)
+    safe_call(require("super-rest-master.executor").run_loop_at_cursor, interval, max_count)
   end, { nargs = "*", desc = "Execute request at cursor in a recurring loop (e.g. :RestLoop 2s 5)" })
 
   vim.api.nvim_create_user_command("RestStop", function()
-    safe_call(require("rest-master.executor").stop_loop)
+    safe_call(require("super-rest-master.executor").stop_loop)
   end, { desc = "Stop active request loop execution" })
 
   vim.api.nvim_create_user_command("RestOpenFile", function()
-    safe_call(require("rest-master.autocmds").open_file_modal)
+    safe_call(require("super-rest-master.autocmds").open_file_modal)
   end, { desc = "Open file referenced under cursor in a floating modal (supports < ./file.json, .env, etc.)" })
 
   vim.api.nvim_create_user_command("RestHistoryClear", function()
-    safe_call(require("rest-master.executor.history").clear_history)
+    safe_call(require("super-rest-master.executor.history").clear_history)
   end, { desc = "Clear .rest-history/ execution records" })
 end
 

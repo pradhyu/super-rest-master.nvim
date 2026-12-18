@@ -48,8 +48,8 @@ end
 ---@param in_buffer_vars? table<string, string>
 ---@return table<string, string>
 function M.get_all_vars(bufnr, in_buffer_vars)
-  local cfg = require("rest-master")._config or {}
-  local pickers = require("rest-master.pickers")
+  local cfg = require("super-rest-master")._config or {}
+  local pickers = require("super-rest-master.pickers")
   local active_env = pickers._active_env or (cfg.env and cfg.env.default) or "development"
 
   local vars = {}

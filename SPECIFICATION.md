@@ -1,4 +1,4 @@
-# rest-master.nvim — Product Specification
+# super-rest-master.nvim — Product Specification
 ### The REST Client Built *For* Neovim, Not *Ported To* It
 
 **Version**: 0.1 (Draft)
@@ -12,7 +12,7 @@ Every existing REST client in Neovim is a **port**. They take a file format or a
 wedge it into a split buffer. `rest.nvim` is Postman-in-a-buffer. `kulala.nvim` is JetBrains-in-a-buffer. 
 `hurl.nvim` is Hurl-in-a-buffer.
 
-**rest-master is none of those things.**
+**super-rest-master is none of those things.**
 
 It is built from the inside out — starting with Neovim's actual primitives (extmarks, Tree-sitter 
 text objects, LSP-style diagnostics, quickfix, Telescope pickers, fold expressions) and asking:
@@ -102,7 +102,7 @@ my-api/
 @version = v2
 Authorization: Bearer {{API_TOKEN}}
 Content-Type: application/json
-X-Client: rest-master/1.0
+X-Client: super-rest-master/1.0
 ```
 
 Every `.http` file inside `my-api/` automatically inherits these. A child `_base.http` can 
@@ -125,7 +125,7 @@ If your staging token rotates, you change **one env variable**.
 
 ### 3.1 Dual-Tier Syntax Highlighting & Injected JSON Bodies
 
-`.http` files must never look like plain text. Rest-master implements a dual-tier syntax highlighting system:
+`.http` files must never look like plain text. Super-rest-master implements a dual-tier syntax highlighting system:
 
 1. **Zero-Dependency Vim Syntax Engine (`syntax/http.vim`)**:
    - **Methods**: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`, `OPTIONS` highlighted as distinct keyword verbs.
@@ -159,11 +159,11 @@ Tree-sitter is used for **semantic understanding**, not just colors:
 
 To provide unmistakable spatial awareness while navigating and executing requests:
 
-1. **Active Block Background Highlight (`RestMasterActiveBlock`)**:
+1. **Active Block Background Highlight (`SuperRestMasterActiveBlock`)**:
    - As the cursor moves inside a `.http` buffer, the entire request block (from `### delimiter` to the end of headers/body) has its background subtly highlighted (defaults to `CursorLine`).
    - Moving the cursor outside or to another request instantly updates the active block without lag or flicker.
 
-2. **Execution Flash Feedback (`RestMasterExecutionFlash`)**:
+2. **Execution Flash Feedback (`SuperRestMasterExecutionFlash`)**:
    - When `:RestRun` or `<leader>rr` is triggered, the entire active request block flashes with a distinct highlight (defaults to `Visual` or `IncSearch`) for 250ms (analogous to `vim.highlight.on_yank`).
    - Gives immediate tactile confirmation of exactly what request payload and headers were dispatched.
 
@@ -172,7 +172,7 @@ To provide unmistakable spatial awareness while navigating and executing request
 The biggest UX mistake other plugins make: **the response is foreign**. It lives in a popup or 
 split that feels disconnected from the request.
 
-In rest-master, response state is embedded **into the request buffer via extmarks**:
+In super-rest-master, response state is embedded **into the request buffer via extmarks**:
 
 ```http
 ### create-charge                     ← your file content
@@ -232,7 +232,7 @@ without opening anything. Press `<CR>` to open the full response workbench.
 
 ### 3.5 Folds as Documentation
 
-Rest-master registers a custom `foldexpr` for `.http` files. A collapsed collection looks like a 
+Super-rest-master registers a custom `foldexpr` for `.http` files. A collapsed collection looks like a 
 living API specification:
 
 ```
@@ -321,7 +321,7 @@ When executing all requests in a buffer (`:RestRunAll` or `<leader>ra`), the Res
 ────────────────────────────────────────────────────────────────────────────────
 ─── Response Body ──────────────────────────────────────────────────────────
 {
-  "service": "rest-master test server",
+  "service": "super-rest-master test server",
   "status": "healthy"
 }
 ─── Headers ────────────────────────────────────────────────────────────────
@@ -353,7 +353,7 @@ Content-Length: 263
 ### 4.6 Bidirectional Synchronized Scrolling & Active Block Highlighting
 
 1. **Bidirectional Synchronized Scrolling**:
-   - **Request $\rightarrow$ Response**: As you navigate through a `.http` file, `rest-master` tracks the active request block and automatically scrolls the response workbench to that request's response (`[i/N] ... (### slug)`).
+   - **Request $\rightarrow$ Response**: As you navigate through a `.http` file, `super-rest-master` tracks the active request block and automatically scrolls the response workbench to that request's response (`[i/N] ... (### slug)`).
    - **Response $\rightarrow$ Request**: Moving your cursor inside the response workbench automatically scrolls the source `.http` buffer window to the matching request block (`### slug`).
    - **Granular Configuration**:
      ```lua
@@ -367,7 +367,7 @@ Content-Length: 263
      ```
 
 2. **Active Block Highlighting on Both Windows**:
-   - The active request in the `.http` file and its corresponding response block in the response workbench are both highlighted with `RestMasterActiveBlock` for immediate visual correspondence.
+   - The active request in the `.http` file and its corresponding response block in the response workbench are both highlighted with `SuperRestMasterActiveBlock` for immediate visual correspondence.
    - **Configurable**:
      ```lua
      ui = {
@@ -400,7 +400,7 @@ Content-Length: 263
      # @loop 1s 20
      GET http://127.0.0.1:8765/api/users
      ```
-   - **Default Behavior**: If max count is omitted (e.g. `# @loop 2s`), `rest-master` sets the default max count to **10**.
+   - **Default Behavior**: If max count is omitted (e.g. `# @loop 2s`), `super-rest-master` sets the default max count to **10**.
    - Interval units supported: `ms` (milliseconds), `s` (seconds), `m` (minutes), `h` (hours).
 
 2. **Real-time Live Progress & Metrics Table**:
@@ -445,7 +445,7 @@ STRIPE_KEY=sk_test_...
 
 The current environment is shown in the **winbar** / **statusline** at all times:
 ```
-rest-master.nvim  [env: staging]  [GET /users]  ✔ 200 OK
+super-rest-master.nvim  [env: staging]  [GET /users]  ✔ 200 OK
 ```
 
 ### 5.2 Secret Resolvers (Optional, Not Required)
@@ -508,7 +508,7 @@ end
 --- @class RestClient
 --- @field env  RestClientEnv       -- set/get environment variables
 --- @field test RestClientTest      -- define test assertions
---- @field log  fun(msg: string)    -- log to rest-master's output panel
+--- @field log  fun(msg: string)    -- log to super-rest-master's output panel
 --- @field notify fun(msg: string)  -- vim.notify wrapper
 
 --- @class RestClientEnv
@@ -587,7 +587,7 @@ Circular dependencies are detected at parse time, shown as Tree-sitter diagnosti
 
 ## 10. Development Mode & Hot Reload
 
-When developing rest-master itself, the standard workflow — edit a Lua file, restart Neovim,
+When developing super-rest-master itself, the standard workflow — edit a Lua file, restart Neovim,
 re-open a `.http` file, re-run a request — is unbearably slow. Development mode eliminates that
 cycle entirely.
 
@@ -602,7 +602,7 @@ instance, in under 100ms:
 
 Output:
 ```
-rest-master: reloaded 14 modules in 23ms
+super-rest-master: reloaded 14 modules in 23ms
 ```
 
 Or with verbose mode for debugging the reload itself:
@@ -611,39 +611,39 @@ Or with verbose mode for debugging the reload itself:
 ```
 
 ```
-rest-master: clearing 14 modules from package.loaded...
-  ✔ rest-master
-  ✔ rest-master.parser
-  ✔ rest-master.parser.request
-  ✔ rest-master.parser.variable
-  ✔ rest-master.parser.inherit
-  ✔ rest-master.executor
-  ✔ rest-master.executor.curl
-  ✔ rest-master.executor.history
-  ✔ rest-master.env
-  ✔ rest-master.script.client
-  ✔ rest-master.ui.extmarks
-  ✔ rest-master.ui.workbench
-  ✔ rest-master.ui.fold
-  ✔ rest-master.test.runner
-rest-master: re-requiring modules...
-rest-master: re-registering commands and autocommands...
-rest-master: reloaded in 23ms
+super-rest-master: clearing 14 modules from package.loaded...
+  ✔ super-rest-master
+  ✔ super-rest-master.parser
+  ✔ super-rest-master.parser.request
+  ✔ super-rest-master.parser.variable
+  ✔ super-rest-master.parser.inherit
+  ✔ super-rest-master.executor
+  ✔ super-rest-master.executor.curl
+  ✔ super-rest-master.executor.history
+  ✔ super-rest-master.env
+  ✔ super-rest-master.script.client
+  ✔ super-rest-master.ui.extmarks
+  ✔ super-rest-master.ui.workbench
+  ✔ super-rest-master.ui.fold
+  ✔ super-rest-master.test.runner
+super-rest-master: re-requiring modules...
+super-rest-master: re-registering commands and autocommands...
+super-rest-master: reloaded in 23ms
 ```
 
 ### 10.2 What `:RestReload` Does Under the Hood
 
 ```lua
--- lua/rest-master/dev.lua
+-- lua/super-rest-master/dev.lua
 local M = {}
 
 M.reload = function(verbose)
   local start = vim.uv.hrtime()
 
-  -- 1. Collect all rest-master modules currently loaded
+  -- 1. Collect all super-rest-master modules currently loaded
   local modules = {}
   for name, _ in pairs(package.loaded) do
-    if name:match("^rest%-master") then
+    if name:match("^super%-rest%-master") then
       table.insert(modules, name)
     end
   end
@@ -657,7 +657,7 @@ M.reload = function(verbose)
   end
 
   -- 3. Clear all plugin-registered autocommands (own augroup only)
-  pcall(vim.api.nvim_del_augroup_by_name, "RestMaster")
+  pcall(vim.api.nvim_del_augroup_by_name, "SuperRestMaster")
 
   -- 4. Clear all plugin-registered user commands
   for _, cmd in ipairs({ "RestRun", "RestRunAll", "RestReload", "RestShowInheritance",
@@ -671,7 +671,7 @@ M.reload = function(verbose)
     if vim.bo[buf].filetype == "http" then
       local ns = vim.api.nvim_get_namespaces()
       for name, id in pairs(ns) do
-        if name:match("^rest%-master") then
+        if name:match("^super%-rest%-master") then
           vim.api.nvim_buf_clear_namespace(buf, id, 0, -1)
         end
       end
@@ -679,11 +679,11 @@ M.reload = function(verbose)
   end
 
   -- 6. Re-require the plugin entry point — this re-registers everything
-  require("rest-master").setup(_RestMasterLastConfig)
+  require("super-rest-master").setup(_SuperRestMasterLastConfig)
 
   local elapsed_ms = (vim.uv.hrtime() - start) / 1e6
   vim.notify(
-    string.format("rest-master: reloaded %d modules in %.0fms", #modules, elapsed_ms),
+    string.format("super-rest-master: reloaded %d modules in %.0fms", #modules, elapsed_ms),
     vim.log.levels.INFO
   )
 end
@@ -692,11 +692,11 @@ return M
 ```
 
 **Key design decisions in the reload:**
-- **Own augroup only**: We only delete `augroup RestMaster` — we never touch other plugins' 
+- **Own augroup only**: We only delete `augroup SuperRestMaster` — we never touch other plugins' 
   autocommands. Scoped augroups are not optional, they're required precisely for this.
 - **Extmarks cleared**: Stale status badges (`✔ 200 OK`) are wiped on reload. They reappear 
   from history on the next `:RestRun` or buffer re-enter.
-- **Config preserved**: `_RestMasterLastConfig` is a module-level global set during the initial 
+- **Config preserved**: `_SuperRestMasterLastConfig` is a module-level global set during the initial 
   `setup()` call. Reload re-uses it so you don't need to re-configure.
 - **History preserved**: `.rest-history/` is on disk — it survives reload unconditionally.
 - **Active environment preserved**: Stored in a module-global that is explicitly restored after 
@@ -704,13 +704,13 @@ return M
 
 ### 10.3 Auto-Reload on Save (File Watcher Mode)
 
-Enable this in your plugin development config. When active, saving any `lua/rest-master/**/*.lua`
+Enable this in your plugin development config. When active, saving any `lua/super-rest-master/**/*.lua`
 file automatically triggers `:RestReload`:
 
 ```lua
 -- In your lazy.nvim plugin spec, during development:
 return {
-  dir = "~/git/rest-master",     -- local checkout, not GitHub
+  dir = "~/git/super-rest-master.nvim",     -- local checkout, not GitHub
   opts = {
     dev = {
       enabled = true,
@@ -734,7 +734,7 @@ local function start_watcher(plugin_dir)
     if M._reload_timer then M._reload_timer:stop() end
     M._reload_timer = vim.defer_fn(function()
       vim.schedule(function()
-        require("rest-master.dev").reload(false)
+        require("super-rest-master.dev").reload(false)
       end)
     end, 150)
   end)
@@ -751,7 +751,7 @@ Set this in your local Neovim config while developing:
 
 ```lua
 vim.keymap.set("n", "<leader>RR", ":RestReload<CR>",
-  { desc = "Hot-reload rest-master (dev)", silent = true })
+  { desc = "Hot-reload super-rest-master (dev)", silent = true })
 ```
 
 `<leader>RR` (capital R twice) is intentionally distinct from `<leader>rr` (run request) to 
@@ -778,8 +778,8 @@ prevent accidentally reloading the plugin when you meant to run a request.
 ### 11.1 Module Map
 
 ```
-rest-master.nvim/
-├── lua/rest-master/
+super-rest-master.nvim/
+├── lua/super-rest-master/
 │   ├── init.lua              ← public API and setup()
 │   ├── parser/
 │   │   ├── init.lua          ← Tree-sitter query orchestration
@@ -812,7 +812,7 @@ rest-master.nvim/
 │       ├── requests.lua      ← Telescope/fzf-lua request finder
 │       ├── history.lua       ← history picker with response preview
 │       └── env.lua           ← environment switcher
-├── plugin/rest-master.lua    ← autocommands, filetype detection
+├── plugin/super-rest-master.lua    ← autocommands, filetype detection
 ├── ftplugin/http.lua         ← .http filetype settings (commentstring, foldexpr, syntax auto-enable)
 ├── syntax/http.vim           ← native Vim syntax with embedded JSON body highlighting
 ├── queries/http/             ← Tree-sitter queries for .http grammar
@@ -884,8 +884,8 @@ User triggers :RestRun
 ### v0.1 — The Honest MVP (Goal: Ship and be useful)
 - [x] `.http` file parsing and variable resolution (`@var = value`, env.json, `.env.local`)
 - [x] Dual-tier syntax highlighting (`syntax/http.vim` + `queries/http/`) with embedded JSON bodies
-- [x] Active request block background highlighting (`RestMasterActiveBlock`)
-- [x] Execution block flash animation on run (`RestMasterExecutionFlash`)
+- [x] Active request block background highlighting (`SuperRestMasterActiveBlock`)
+- [x] Execution block flash animation on run (`SuperRestMasterExecutionFlash`)
 - [x] Single request execution (async curl via `vim.system` / `vim.uv`)
 - [x] Response workbench buffer (Status banner, formatted JSON body, Headers, Timing metrics)
 - [x] Request payload display for POST/PUT/PATCH in workbench with smart truncation (>150 lines)
@@ -983,7 +983,7 @@ just `rm`, and the Telescope history picker can lazily read only what it needs.
 
 **✅ Decision: Automatic path-based inheritance, NO explicit `@extends` required**
 
-When any `.http` file is opened or executed, rest-master automatically walks up the directory 
+When any `.http` file is opened or executed, super-rest-master automatically walks up the directory 
 tree from the file's location toward the project root (defined as the nearest `.git` directory 
 or the `cwd`), collecting every `_base.http` it finds along the way. The merge order is:
 
@@ -1114,7 +1114,7 @@ Get the JSON path right first.
 
 **✅ Decision: Per-request spinner using extmarks, namespace-isolated, with a sequential lock for `_base.http` resolution**
 
-Each request gets its own `vim.api.nvim_create_namespace("rest-master-req-{slug}")`. This 
+Each request gets its own `vim.api.nvim_create_namespace("super-rest-master-req-{slug}")`. This 
 means spinners and status badges from different concurrent requests never step on each other — 
 they write to different namespaces on different lines.
 
@@ -1232,5 +1232,5 @@ is visible and the v1 scope stays honest.
 | `ye` — yank as env var | In workbench: `ye` copies `@userId = usr_998240` ready to paste into `_base.http`. |
 | `:RestPasteCurl` | Paste a `curl` command from clipboard, convert to `.http` format automatically. |
 | OpenAPI import | Parse OpenAPI 3.x JSON/YAML, generate a collection of `.http` files organized by tag. |
-| LuaLS type stubs | Ship `lua/rest-master/types.lua` with complete LuaLS annotations for the `client` API. |
+| LuaLS type stubs | Ship `lua/super-rest-master/types.lua` with complete LuaLS annotations for the `client` API. |
 | Headless CI runner | `nvim --headless -c "RestTestDir ./tests --env=staging"`. Needs non-interactive output mode. |

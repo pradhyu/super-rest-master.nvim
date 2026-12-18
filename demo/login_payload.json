@@ -3,7 +3,7 @@
   "password": "super-secret-password-123",
   "remember_me": true,
   "client_info": {
-    "app": "rest-master.nvim",
+    "app": "super-rest-master.nvim",
     "version": "0.1.0",
     "platform": "linux"
   }

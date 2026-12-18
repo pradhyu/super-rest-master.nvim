@@ -1,4 +1,4 @@
-# rest-master.nvim — Interactive Test & Demo Suite
+# super-rest-master.nvim — Interactive Test & Demo Suite
 # Run requests using <leader>rr or :RestRun with cursor inside any block.
 
 @host = http://127.0.0.1:8765
@@ -39,11 +39,11 @@ Content-Type: application/json
 # Echo back headers, method, and JSON body
 POST @host/api/echo
 Content-Type: application/json
-X-Client: rest-master.nvim
+X-Client: super-rest-master.nvim
 X-Request-Id: req-987654321
 
 {
-  "project": "rest-master.nvim",
+  "project": "super-rest-master.nvim",
   "status": "ready-to-ship",
   "features": [
     "extmark-badges",

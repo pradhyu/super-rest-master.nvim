@@ -1,6 +1,6 @@
-local env_mod     = require("rest-master.env")
-local inherit_mod = require("rest-master.parser.inherit")
-local test_parser = require("rest-master.test.parser")
+local env_mod     = require("super-rest-master.env")
+local inherit_mod = require("super-rest-master.parser.inherit")
+local test_parser = require("super-rest-master.test.parser")
 
 local M = {}
 
@@ -91,8 +91,8 @@ end
 function M.interpolate(text, vars, buf_name)
   if not text or text == "" then return text end
 
-  local history_mod = require("rest-master.executor.history")
-  local test_runner = require("rest-master.test.runner")
+  local history_mod = require("super-rest-master.executor.history")
+  local test_runner = require("super-rest-master.test.runner")
 
   -- 1. Replace ${VAR:-default} with fallback expansion
   local result = text:gsub("%${%s*([%w_%-%.]+)%s*(:%-[^}]*)%s*}", function(key, def_part)

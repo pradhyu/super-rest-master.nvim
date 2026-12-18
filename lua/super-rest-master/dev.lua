@@ -31,7 +31,7 @@ local function get_plugin_dir()
   return vim.fs.dirname(lua_dir)
 end
 
----Unload all rest-master modules, re-register everything, report timing.
+---Unload all super-rest-master modules, re-register everything, report timing.
 ---@param verbose? boolean Show each module as it clears
 function M.reload(verbose)
   local start = vim.uv.hrtime()
@@ -39,7 +39,7 @@ function M.reload(verbose)
   -- 1. Collect loaded modules
   local modules = {}
   for name in pairs(package.loaded) do
-    if name:match("^rest%-master") then
+    if name:match("^super%-rest%-master") then
       table.insert(modules, name)
     end
   end
@@ -48,12 +48,12 @@ function M.reload(verbose)
   for _, name in ipairs(modules) do
     package.loaded[name] = nil
     if verbose then
-      vim.notify("  rest-master: cleared " .. name, vim.log.levels.DEBUG)
+      vim.notify("  super-rest-master: cleared " .. name, vim.log.levels.DEBUG)
     end
   end
 
   -- 3. Delete own augroup only
-  pcall(vim.api.nvim_del_augroup_by_name, "RestMaster")
+  pcall(vim.api.nvim_del_augroup_by_name, "SuperRestMaster")
 
   -- 4. Delete registered commands
   for _, cmd in ipairs(COMMANDS) do
@@ -68,26 +68,26 @@ function M.reload(verbose)
       local name = vim.api.nvim_buf_get_name(buf)
       if ft == "http" then
         for ns_name, ns_id in pairs(ns_map) do
-          if ns_name:match("^rest%-master") then
+          if ns_name:match("^super%-rest%-master") then
             vim.api.nvim_buf_clear_namespace(buf, ns_id, 0, -1)
           end
         end
-      elseif ft == "rest_master_response" and not name:match("%[REST Response%]$") then
+      elseif ft == "super_rest_master_response" and not name:match("%[REST Response%]$") then
         pcall(vim.api.nvim_buf_delete, buf, { force = true })
       end
     end
   end
 
   -- 6. Re-require with stored config
-  local cfg = _RestMasterLastConfig or {}
-  local ok, rest_master = pcall(require, "rest-master")
+  local cfg = _SuperRestMasterLastConfig or {}
+  local ok, super_rest_master = pcall(require, "super-rest-master")
   if not ok then
-    vim.notify("rest-master: reload FAILED — " .. tostring(rest_master), vim.log.levels.ERROR)
+    vim.notify("super-rest-master: reload FAILED — " .. tostring(super_rest_master), vim.log.levels.ERROR)
     return
   end
-  local setup_ok, setup_err = pcall(rest_master.setup, cfg)
+  local setup_ok, setup_err = pcall(super_rest_master.setup, cfg)
   if not setup_ok then
-    vim.notify("rest-master: reload setup FAILED — " .. tostring(setup_err), vim.log.levels.ERROR)
+    vim.notify("super-rest-master: reload setup FAILED — " .. tostring(setup_err), vim.log.levels.ERROR)
     return
   end
 
@@ -109,7 +109,7 @@ function M.reload(verbose)
   end
   if notify then
     vim.notify(
-      string.format("rest-master: reloaded %d modules in %.0fms", #modules, elapsed_ms),
+      string.format("super-rest-master: reloaded %d modules in %.0fms", #modules, elapsed_ms),
       vim.log.levels.INFO
     )
   end
@@ -118,7 +118,7 @@ end
 ---Start watching the plugin lua/ directory for changes and auto-reload on save.
 ---@param plugin_dir? string Absolute path to the plugin root (where lua/ lives)
 function M.start_watcher(plugin_dir)
-  if _RestMasterWatcher or M._watcher then
+  if _SuperRestMasterWatcher or M._watcher then
     M.stop_watcher()
   end
 
@@ -130,7 +130,7 @@ function M.start_watcher(plugin_dir)
   local watch_path = plugin_dir .. "/lua"
   local handle = vim.uv.new_fs_event()
   if not handle then
-    vim.notify("rest-master: could not create fs_event handle", vim.log.levels.WARN)
+    vim.notify("super-rest-master: could not create fs_event handle", vim.log.levels.WARN)
     return
   end
 
@@ -138,10 +138,10 @@ function M.start_watcher(plugin_dir)
     if fs_err or not filename or not filename:match("%.lua$") then return end
 
     -- Debounce: cancel any pending reload, restart the 150ms timer
-    if _RestMasterReloadTimer then
-      _RestMasterReloadTimer:stop()
-      _RestMasterReloadTimer:close()
-      _RestMasterReloadTimer = nil
+    if _SuperRestMasterReloadTimer then
+      _SuperRestMasterReloadTimer:stop()
+      _SuperRestMasterReloadTimer:close()
+      _SuperRestMasterReloadTimer = nil
     end
     if M._reload_timer then
       M._reload_timer:stop()
@@ -150,23 +150,23 @@ function M.start_watcher(plugin_dir)
     M._reload_timer = vim.defer_fn(function()
       vim.schedule(function()
         -- Require fresh copy of dev module since we just wiped package.loaded
-        local dev_ok, dev = pcall(require, "rest-master.dev")
+        local dev_ok, dev = pcall(require, "super-rest-master.dev")
         if dev_ok then
           dev.reload(false)
         end
       end)
     end, 150)
-    _RestMasterReloadTimer = M._reload_timer
+    _SuperRestMasterReloadTimer = M._reload_timer
   end)
 
   if not started then
-    vim.notify("rest-master: watcher failed to start — " .. tostring(err), vim.log.levels.WARN)
+    vim.notify("super-rest-master: watcher failed to start — " .. tostring(err), vim.log.levels.WARN)
     handle:close()
     return
   end
 
   M._watcher = handle
-  _RestMasterWatcher = handle
+  _SuperRestMasterWatcher = handle
 end
 
 ---Alias for start_watcher (called by setup() when dev.watch = true)
@@ -177,12 +177,12 @@ end
 
 ---Stop the file watcher and any pending reload timer.
 function M.stop_watcher()
-  if _RestMasterReloadTimer then
+  if _SuperRestMasterReloadTimer then
     pcall(function()
-      _RestMasterReloadTimer:stop()
-      _RestMasterReloadTimer:close()
+      _SuperRestMasterReloadTimer:stop()
+      _SuperRestMasterReloadTimer:close()
     end)
-    _RestMasterReloadTimer = nil
+    _SuperRestMasterReloadTimer = nil
   end
   if M._reload_timer then
     pcall(function()
@@ -190,12 +190,12 @@ function M.stop_watcher()
     end)
     M._reload_timer = nil
   end
-  if _RestMasterWatcher then
+  if _SuperRestMasterWatcher then
     pcall(function()
-      _RestMasterWatcher:stop()
-      _RestMasterWatcher:close()
+      _SuperRestMasterWatcher:stop()
+      _SuperRestMasterWatcher:close()
     end)
-    _RestMasterWatcher = nil
+    _SuperRestMasterWatcher = nil
   end
   if M._watcher then
     pcall(function()

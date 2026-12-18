@@ -1,10 +1,10 @@
-local req_parser = require("rest-master.parser.request")
+local req_parser = require("super-rest-master.parser.request")
 
 local M = {}
 
-local NS_ACTIVE_BLOCK      = vim.api.nvim_create_namespace("rest-master-active-block")
-local NS_RESP_ACTIVE_BLOCK = vim.api.nvim_create_namespace("rest-master-resp-active-block")
-local NS_FLASH_BLOCK       = vim.api.nvim_create_namespace("rest-master-flash-block")
+local NS_ACTIVE_BLOCK      = vim.api.nvim_create_namespace("super-rest-master-active-block")
+local NS_RESP_ACTIVE_BLOCK = vim.api.nvim_create_namespace("super-rest-master-resp-active-block")
+local NS_FLASH_BLOCK       = vim.api.nvim_create_namespace("super-rest-master-flash-block")
 
 M._last_block = {}
 M._last_resp_range = {}
@@ -12,13 +12,13 @@ M._last_resp_range = {}
 ---Setup default highlight groups
 function M.setup_highlights()
   -- Default active block highlight: subtle background (links to CursorLine or ColorColumn)
-  vim.api.nvim_set_hl(0, "RestMasterActiveBlock", {
+  vim.api.nvim_set_hl(0, "SuperRestMasterActiveBlock", {
     default = true,
     link = "CursorLine",
   })
 
   -- Default execution flash highlight (instant visual feedback when request is fired)
-  vim.api.nvim_set_hl(0, "RestMasterExecutionFlash", {
+  vim.api.nvim_set_hl(0, "SuperRestMasterExecutionFlash", {
     default = true,
     link = "Visual",
   })
@@ -39,7 +39,7 @@ function M.clear_active_response_block(bufnr)
   if bufnr and vim.api.nvim_buf_is_valid(bufnr) then
     vim.api.nvim_buf_clear_namespace(bufnr, NS_RESP_ACTIVE_BLOCK, 0, -1)
   else
-    local ok, workbench = pcall(require, "rest-master.ui.workbench")
+    local ok, workbench = pcall(require, "super-rest-master.ui.workbench")
     if ok and workbench._bufnr and vim.api.nvim_buf_is_valid(workbench._bufnr) then
       vim.api.nvim_buf_clear_namespace(workbench._bufnr, NS_RESP_ACTIVE_BLOCK, 0, -1)
     end
@@ -55,8 +55,8 @@ function M.update_active_response_block(bufnr, slug, force)
   if not bufnr or not vim.api.nvim_buf_is_valid(bufnr) then return end
   if not slug or slug == "" then return end
 
-  local rest_master = require("rest-master")
-  if not rest_master.is_highlight_enabled("response") then
+  local super_rest_master = require("super-rest-master")
+  if not super_rest_master.is_highlight_enabled("response") then
     vim.api.nvim_buf_clear_namespace(bufnr, NS_RESP_ACTIVE_BLOCK, 0, -1)
     return
   end
@@ -118,7 +118,7 @@ function M.update_active_response_block(bufnr, slug, force)
 
   for l = start_line - 1, end_line - 1 do
     pcall(vim.api.nvim_buf_set_extmark, bufnr, NS_RESP_ACTIVE_BLOCK, l, 0, {
-      line_hl_group = "RestMasterActiveBlock",
+      line_hl_group = "SuperRestMasterActiveBlock",
       priority = 45,
     })
   end
@@ -149,30 +149,30 @@ function M.update_active_block(bufnr, cursor_lnum, force)
     slug = req.slug,
   }
 
-  local rest_master = require("rest-master")
+  local super_rest_master = require("super-rest-master")
 
   -- Direction A: Highlight request block in .http buffer
   vim.api.nvim_buf_clear_namespace(bufnr, NS_ACTIVE_BLOCK, 0, -1)
-  if rest_master.is_highlight_enabled("request") then
+  if super_rest_master.is_highlight_enabled("request") then
     for l = req.start_line - 1, req.end_line - 1 do
       pcall(vim.api.nvim_buf_set_extmark, bufnr, NS_ACTIVE_BLOCK, l, 0, {
-        line_hl_group = "RestMasterActiveBlock",
+        line_hl_group = "SuperRestMasterActiveBlock",
         priority = 50,
       })
     end
   end
 
   -- Auto-scroll response workbench to match current request block
-  if rest_master.is_sync_scroll_enabled("request_to_response") then
+  if super_rest_master.is_sync_scroll_enabled("request_to_response") then
     pcall(function()
-      require("rest-master.ui.workbench").scroll_to_slug(req.slug)
+      require("super-rest-master.ui.workbench").scroll_to_slug(req.slug)
     end)
   end
 
   -- Highlight response block in response workbench
-  if rest_master.is_highlight_enabled("response") then
+  if super_rest_master.is_highlight_enabled("response") then
     pcall(function()
-      local wb = require("rest-master.ui.workbench")
+      local wb = require("super-rest-master.ui.workbench")
       if wb._bufnr and vim.api.nvim_buf_is_valid(wb._bufnr) then
         M.update_active_response_block(wb._bufnr, req.slug, false)
       end
@@ -193,7 +193,7 @@ function M.flash_block(bufnr, start_line, end_line, duration_ms)
 
   for l = start_line - 1, end_line - 1 do
     pcall(vim.api.nvim_buf_set_extmark, bufnr, NS_FLASH_BLOCK, l, 0, {
-      line_hl_group = "RestMasterExecutionFlash",
+      line_hl_group = "SuperRestMasterExecutionFlash",
       priority = 100,
     })
   end

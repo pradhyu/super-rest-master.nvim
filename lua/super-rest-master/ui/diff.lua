@@ -6,7 +6,7 @@ local M = {}
 ---@param req_slug string
 function M.show_diff(current_body, previous_body, req_slug)
   if not previous_body or previous_body == "" then
-    vim.notify("rest-master diff: No previous history run found to diff against", vim.log.levels.WARN)
+    vim.notify("super-rest-master diff: No previous history run found to diff against", vim.log.levels.WARN)
     return
   end
 
@@ -17,7 +17,7 @@ function M.show_diff(current_body, previous_body, req_slug)
   })
 
   if not diff_result or diff_result == "" then
-    vim.notify("rest-master diff: Current response is IDENTICAL to previous run", vim.log.levels.INFO)
+    vim.notify("super-rest-master diff: Current response is IDENTICAL to previous run", vim.log.levels.INFO)
     return
   end
 

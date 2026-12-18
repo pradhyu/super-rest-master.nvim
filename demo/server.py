@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Comprehensive REST API Test Server for rest-master.nvim testing.
+Comprehensive REST API Test Server for super-rest-master.nvim testing.
 Zero external dependencies (uses Python standard library http.server).
 Supports Auth/JWT, Users, Products/Catalog, Payments/Stripe, and Invoices.
 """
@@ -69,7 +69,7 @@ class RestTestHandler(http.server.BaseHTTPRequestHandler):
         self.send_response(status_code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(payload)))
-        self.send_header("X-Powered-By", "rest-master-test-server")
+        self.send_header("X-Powered-By", "super-rest-master-test-server")
         self.send_header("Access-Control-Allow-Origin", "*")
         if extra_headers:
             for k, v in extra_headers.items():
@@ -103,7 +103,7 @@ class RestTestHandler(http.server.BaseHTTPRequestHandler):
         if path == "/" or path == "/health":
             self._send_json(200, {
                 "status": "healthy",
-                "service": "rest-master test server",
+                "service": "super-rest-master test server",
                 "port": PORT,
                 "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                 "endpoints": [
@@ -378,7 +378,7 @@ class RestTestHandler(http.server.BaseHTTPRequestHandler):
 def run_server():
     socketserver.TCPServer.allow_reuse_address = True
     with socketserver.TCPServer(("127.0.0.1", PORT), RestTestHandler) as httpd:
-        print(f"🚀 rest-master test server running at http://127.0.0.1:{PORT}")
+        print(f"🚀 super-rest-master test server running at http://127.0.0.1:{PORT}")
         httpd.serve_forever()
 
 

@@ -1,4 +1,4 @@
-local highlight = require("rest-master.ui.highlight")
+local highlight = require("super-rest-master.ui.highlight")
 
 local M = {}
 
@@ -65,7 +65,7 @@ function M.open_file_modal(path_override)
   end
 
   if not path_candidate or path_candidate == "" then
-    vim.notify("rest-master: No file path found under cursor", vim.log.levels.WARN)
+    vim.notify("super-rest-master: No file path found under cursor", vim.log.levels.WARN)
     return
   end
 
@@ -182,7 +182,7 @@ local function set_http_keymaps(bufnr)
 end
 
 function M.setup()
-  local group = vim.api.nvim_create_augroup("RestMaster", { clear = true })
+  local group = vim.api.nvim_create_augroup("SuperRestMaster", { clear = true })
 
   -- When entering an HTTP file buffer
   vim.api.nvim_create_autocmd({ "BufEnter", "BufRead" }, {
@@ -194,19 +194,19 @@ function M.setup()
         vim.bo[buf].filetype = "http"
       end
       vim.wo.foldmethod  = "expr"
-      vim.wo.foldexpr    = "v:lua.require'rest-master.ui.fold'.foldexpr()"
+      vim.wo.foldexpr    = "v:lua.require'super-rest-master.ui.fold'.foldexpr()"
       vim.wo.foldlevel   = 99   -- start unfolded; user can fold with zM
       vim.wo.foldenable  = true
-      pcall(require("rest-master.ui.extmarks").load_history_badges, buf)
+      pcall(require("super-rest-master.ui.extmarks").load_history_badges, buf)
       set_http_keymaps(buf)
 
-      local cfg = require("rest-master")._config or {}
+      local cfg = require("super-rest-master")._config or {}
       if cfg.ui and cfg.ui.highlight_active_block then
         local cursor = vim.api.nvim_win_get_cursor(0)
         highlight.update_active_block(buf, cursor[1], true)
       end
     end,
-    desc = "rest-master: configure http buffer options, keymaps, and active block",
+    desc = "super-rest-master: configure http buffer options, keymaps, and active block",
   })
 
   -- CursorMoved in .http buffer: highlight active request block and sync response workbench
@@ -214,13 +214,13 @@ function M.setup()
     group   = group,
     pattern = { "*.http", "*.rest" },
     callback = function(ev)
-      local cfg = require("rest-master")._config or {}
+      local cfg = require("super-rest-master")._config or {}
       if cfg.ui and cfg.ui.highlight_active_block then
         local cursor = vim.api.nvim_win_get_cursor(0)
         highlight.update_active_block(ev.buf, cursor[1], false)
       end
     end,
-    desc = "rest-master: update active request block highlight and sync scroll",
+    desc = "super-rest-master: update active request block highlight and sync scroll",
   })
 
   -- Click / CursorMoved in Response Workbench: sync and highlight to request file
@@ -228,11 +228,11 @@ function M.setup()
     group = group,
     pattern = { "*" },
     callback = function(ev)
-      if vim.bo[ev.buf].filetype == "rest_master_response" then
-        require("rest-master.ui.workbench").sync_request_from_cursor()
+      if vim.bo[ev.buf].filetype == "super_rest_master_response" then
+        require("super-rest-master.ui.workbench").sync_request_from_cursor()
       end
     end,
-    desc = "rest-master: sync request file scroll and highlight on response click/move",
+    desc = "super-rest-master: sync request file scroll and highlight on response click/move",
   })
 
   -- BufLeave: clear active block highlight
@@ -242,7 +242,7 @@ function M.setup()
     callback = function(ev)
       highlight.clear_active_block(ev.buf)
     end,
-    desc = "rest-master: clear active request block highlight on leave",
+    desc = "super-rest-master: clear active request block highlight on leave",
   })
 end
 

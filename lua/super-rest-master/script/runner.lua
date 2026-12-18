@@ -1,4 +1,4 @@
-local client_mod = require("rest-master.script.client")
+local client_mod = require("super-rest-master.script.client")
 
 local M = {}
 

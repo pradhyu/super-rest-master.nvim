@@ -1,8 +1,8 @@
-local curl_mod      = require("rest-master.executor.curl")
-local history_mod   = require("rest-master.executor.history")
-local waterfall_mod = require("rest-master.ui.waterfall")
-local diff_mod      = require("rest-master.ui.diff")
-local jq_mod        = require("rest-master.ui.jq")
+local curl_mod      = require("super-rest-master.executor.curl")
+local history_mod   = require("super-rest-master.executor.history")
+local waterfall_mod = require("super-rest-master.ui.waterfall")
+local diff_mod      = require("super-rest-master.ui.diff")
+local jq_mod        = require("super-rest-master.ui.jq")
 
 local M = {}
 
@@ -107,7 +107,7 @@ local function yank_json_cursor(as_env_var)
   end
 
   if not key then
-    vim.notify("rest-master: Cursor is not on a valid JSON property line", vim.log.levels.WARN)
+    vim.notify("super-rest-master: Cursor is not on a valid JSON property line", vim.log.levels.WARN)
     return
   end
 
@@ -138,7 +138,7 @@ local function get_or_create_workbench_buf()
   for _, b in ipairs(vim.api.nvim_list_bufs()) do
     if vim.api.nvim_buf_is_valid(b) then
       local name = vim.api.nvim_buf_get_name(b)
-      if name:match("%[REST Response%]$") or vim.bo[b].filetype == "rest_master_response" then
+      if name:match("%[REST Response%]$") or vim.bo[b].filetype == "super_rest_master_response" then
         M._bufnr = b
         return M._bufnr
       end
@@ -161,7 +161,7 @@ end
 function M.get_or_create_window()
   local bufnr = get_or_create_workbench_buf()
 
-  local cfg = require("rest-master")._config or {}
+  local cfg = require("super-rest-master")._config or {}
   local resp_cfg = cfg.response or {}
   local view = resp_cfg.view or "split_right"
   local width_ratio = resp_cfg.width or 0.45
@@ -198,8 +198,8 @@ function M.get_or_create_window()
 
   -- Configure window options (folding, numbers, wrap)
   pcall(vim.api.nvim_set_option_value, "foldmethod", "expr", { win = M._winid })
-  pcall(vim.api.nvim_set_option_value, "foldexpr", "v:lua.require'rest-master.ui.workbench_fold'.foldexpr()", { win = M._winid })
-  pcall(vim.api.nvim_set_option_value, "foldtext", "v:lua.require'rest-master.ui.workbench_fold'.foldtext()", { win = M._winid })
+  pcall(vim.api.nvim_set_option_value, "foldexpr", "v:lua.require'super-rest-master.ui.workbench_fold'.foldexpr()", { win = M._winid })
+  pcall(vim.api.nvim_set_option_value, "foldtext", "v:lua.require'super-rest-master.ui.workbench_fold'.foldtext()", { win = M._winid })
   pcall(vim.api.nvim_set_option_value, "foldlevel", 99, { win = M._winid })
   pcall(vim.api.nvim_set_option_value, "foldenable", true, { win = M._winid })
   pcall(vim.api.nvim_set_option_value, "wrap", false, { win = M._winid })
@@ -221,7 +221,7 @@ function M.get_or_create_window()
 
   -- Stop active loop execution (x)
   vim.keymap.set("n", "x", function()
-    local loop_mod = require("rest-master.executor.loop")
+    local loop_mod = require("super-rest-master.executor.loop")
     local req_buf = M._last_req and M._last_req.bufnr
     loop_mod.stop_loop(req_buf)
   end, vim.tbl_extend("force", o, { desc = "Stop active loop execution" }))
@@ -230,22 +230,22 @@ function M.get_or_create_window()
   vim.keymap.set("n", "H", function()
     local slug = M.get_slug_at_workbench_cursor()
     local buf_name = M._last_req and M._last_req.buf_name or ""
-    require("rest-master.pickers").pick_slug_history(buf_name, slug)
+    require("super-rest-master.pickers").pick_slug_history(buf_name, slug)
   end, vim.tbl_extend("force", o, { desc = "Browse execution history for this request" }))
 
   vim.keymap.set("n", "gh", function()
     local slug = M.get_slug_at_workbench_cursor()
     local buf_name = M._last_req and M._last_req.buf_name or ""
-    require("rest-master.pickers").pick_slug_history(buf_name, slug)
+    require("super-rest-master.pickers").pick_slug_history(buf_name, slug)
   end, vim.tbl_extend("force", o, { desc = "Browse execution history for this request" }))
 
   -- Step backward / forward in history ([h / ]h)
   vim.keymap.set("n", "[h", function()
-    require("rest-master.pickers").step_history(-1)
+    require("super-rest-master.pickers").step_history(-1)
   end, vim.tbl_extend("force", o, { desc = "Step to older run in history" }))
 
   vim.keymap.set("n", "]h", function()
-    require("rest-master.pickers").step_history(1)
+    require("super-rest-master.pickers").step_history(1)
   end, vim.tbl_extend("force", o, { desc = "Step to newer run in history" }))
 
   -- Save response body to file
@@ -342,7 +342,7 @@ function M.toggle()
 
   if not M._last_res then
     -- Check if we can automatically load latest run from history for the current .http buffer
-    local req_parser = require("rest-master.parser.request")
+    local req_parser = require("super-rest-master.parser.request")
     local loaded_from_history = false
 
     local http_buf = active_buf
@@ -368,10 +368,10 @@ function M.toggle()
         local latest = history_mod.get_latest(http_buf_name, req.slug)
         if latest and latest.response then
           M.render(req, latest.response, function()
-            require("rest-master.executor").run_at_cursor()
+            require("super-rest-master.executor").run_at_cursor()
           end, latest.assertions)
           loaded_from_history = true
-          vim.notify(string.format("rest-master: Restored latest response for [%s] from history", req.slug), vim.log.levels.INFO)
+          vim.notify(string.format("super-rest-master: Restored latest response for [%s] from history", req.slug), vim.log.levels.INFO)
         end
       end
 
@@ -380,10 +380,10 @@ function M.toggle()
         if #runs > 0 then
           local latest = runs[#runs]
           M.render(latest.request, latest.response, function()
-            require("rest-master.executor").run_at_cursor()
+            require("super-rest-master.executor").run_at_cursor()
           end, latest.assertions)
           loaded_from_history = true
-          vim.notify(string.format("rest-master: Restored latest run [%s] from history", latest.request.slug), vim.log.levels.INFO)
+          vim.notify(string.format("super-rest-master: Restored latest run [%s] from history", latest.request.slug), vim.log.levels.INFO)
         end
       end
     end
@@ -392,7 +392,7 @@ function M.toggle()
       -- Show helpful placeholder
       local lines = {
         "╔════════════════════════════════════════════════════════════════════════════╗",
-        "║   rest-master.nvim — Response Workbench                                    ║",
+        "║   super-rest-master.nvim — Response Workbench                              ║",
         "╚════════════════════════════════════════════════════════════════════════════╝",
         "",
         "  No request executed yet.",
@@ -408,7 +408,7 @@ function M.toggle()
       vim.api.nvim_set_option_value("modifiable", true, { buf = bufnr })
       vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, lines)
       vim.api.nvim_set_option_value("modifiable", false, { buf = bufnr })
-      vim.api.nvim_set_option_value("filetype", "rest_master_response", { buf = bufnr })
+      vim.api.nvim_set_option_value("filetype", "super_rest_master_response", { buf = bufnr })
     end
   end
 end
@@ -500,12 +500,12 @@ function M.sync_request_from_cursor()
 
   -- 1. Always highlight the active response block in the response workbench
   local bufnr = get_or_create_workbench_buf()
-  local highlight_mod = require("rest-master.ui.highlight")
+  local highlight_mod = require("super-rest-master.ui.highlight")
   highlight_mod.update_active_response_block(bufnr, slug, false)
 
   -- 2. Check if reverse scroll sync is enabled
-  local rest_master = require("rest-master")
-  if not rest_master.is_sync_scroll_enabled("response_to_request") then
+  local super_rest_master = require("super-rest-master")
+  if not super_rest_master.is_sync_scroll_enabled("response_to_request") then
     return
   end
 
@@ -591,7 +591,7 @@ function M.render_loop(state, action_fn)
     buf_name = req.bufnr and vim.api.nvim_buf_is_valid(req.bufnr) and vim.api.nvim_buf_get_name(req.bufnr) or "",
     curl_cmd = latest_res and latest_res.curl_cmd or nil,
     re_run = function()
-      require("rest-master.executor.loop").start_loop(req)
+      require("super-rest-master.executor.loop").start_loop(req)
     end,
   }
   M._last_res = latest_res
@@ -691,9 +691,9 @@ function M.render_loop(state, action_fn)
   vim.api.nvim_set_option_value("modifiable", false, { buf = bufnr })
 
   -- Set filetype for syntax highlighting & folding
-  vim.api.nvim_set_option_value("filetype", "rest_master_response", { buf = bufnr })
+  vim.api.nvim_set_option_value("filetype", "super_rest_master_response", { buf = bufnr })
   vim.b[bufnr].current_syntax = nil
-  pcall(vim.cmd, "runtime! syntax/rest_master_response.vim")
+  pcall(vim.cmd, "runtime! syntax/super_rest_master_response.vim")
 end
 
 ---Render a single request response into the workbench
@@ -796,9 +796,9 @@ function M.render(req, res, re_run_fn, assertions_result)
   vim.api.nvim_set_option_value("modifiable", false, { buf = bufnr })
 
   -- Set filetype for syntax highlighting & folding
-  vim.api.nvim_set_option_value("filetype", "rest_master_response", { buf = bufnr })
+  vim.api.nvim_set_option_value("filetype", "super_rest_master_response", { buf = bufnr })
   vim.b[bufnr].current_syntax = nil
-  pcall(vim.cmd, "runtime! syntax/rest_master_response.vim")
+  pcall(vim.cmd, "runtime! syntax/super_rest_master_response.vim")
 end
 
 ---Render ALL responses from a multi-request run (Run All) into the workbench
@@ -920,9 +920,9 @@ function M.render_all(results, total_duration_ms, re_run_all_fn)
   vim.api.nvim_set_option_value("modifiable", false, { buf = bufnr })
 
   -- Set filetype for syntax highlighting & folding
-  vim.api.nvim_set_option_value("filetype", "rest_master_response", { buf = bufnr })
+  vim.api.nvim_set_option_value("filetype", "super_rest_master_response", { buf = bufnr })
   vim.b[bufnr].current_syntax = nil
-  pcall(vim.cmd, "runtime! syntax/rest_master_response.vim")
+  pcall(vim.cmd, "runtime! syntax/super_rest_master_response.vim")
 end
 
 return M

@@ -1,5 +1,5 @@
-" Vim syntax file for rest-master response workbench buffers
-" Language: REST Response (rest-master.nvim)
+" Vim syntax file for super-rest-master response workbench buffers
+" Language: REST Response (super-rest-master.nvim)
 
 if exists("b:current_syntax")
   finish
@@ -82,4 +82,4 @@ hi def link respJsonString     String
 hi def link respJsonNumber     Number
 hi def link respJsonBoolean    Boolean
 
-let b:current_syntax = "rest_master_response"
+let b:current_syntax = "super_rest_master_response"

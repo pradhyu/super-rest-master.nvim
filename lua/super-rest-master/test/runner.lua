@@ -1,6 +1,6 @@
 local M = {}
 
-local NS_DIAGNOSTICS = vim.api.nvim_create_namespace("rest-master-assertions")
+local NS_DIAGNOSTICS = vim.api.nvim_create_namespace("super-rest-master-assertions")
 
 ---Deep equality comparison between two values (tables, primitives)
 ---@param a any
@@ -200,7 +200,7 @@ function M.run_all(bufnr, assertions, res)
           lnum = ast.line_num - 1,
           col = 0,
           severity = vim.diagnostic.severity.ERROR,
-          source = "rest-master",
+          source = "super-rest-master",
           message = "✖ @expect failed: " .. eval_res.message,
         })
       end

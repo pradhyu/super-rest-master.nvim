@@ -1,9 +1,9 @@
-# rest-master.nvim
+# super-rest-master.nvim
 
 **A REST client built *for* Neovim — not ported to it.**
 
 Every other REST plugin in Neovim is a GUI tool wedged into a split buffer.  
-`rest-master` starts from Neovim's own primitives: extmarks, Tree-sitter text objects,  
+`super-rest-master` starts from Neovim's own primitives: extmarks, Tree-sitter text objects,  
 quickfix, folds, and Telescope — and builds a REST client around them.
 
 ---
@@ -15,7 +15,7 @@ quickfix, folds, and Telescope — and builds a REST client around them.
 ```lua
 -- lazy.nvim
 {
-  "pradhyu/rest-master.nvim",
+  "pradhyu/super-rest-master.nvim",
   dependencies = { "nvim-treesitter/nvim-treesitter" },
   ft = { "http" },
   opts = {},
@@ -26,8 +26,8 @@ quickfix, folds, and Telescope — and builds a REST client around them.
 
 ```lua
 {
-  name = "rest-master.nvim",
-  dir = "~/git/rest-master",
+  name = "super-rest-master.nvim",
+  dir = "~/git/super-rest-master.nvim",
   lazy = false,
   dependencies = { "nvim-treesitter/nvim-treesitter" },
   opts = {
@@ -63,7 +63,7 @@ Content-Type: application/json
 ```
 
 ### 🌐 Flexible Variable Substitution Styles
-`rest-master` supports all major variable syntax conventions interchangeably:
+`super-rest-master` supports all major variable syntax conventions interchangeably:
 
 | Syntax Style | Example | Best For |
 |:---|:---|:---|
@@ -232,7 +232,7 @@ vim.keymap.set("n", "<leader>RV", "<cmd>RestReload!<CR>", { desc = "REST: hot-re
 ### Dev config
 
 ```lua
-require("rest-master").setup({
+require("super-rest-master").setup({
   response = {
     view = "split_right",     -- 'split_right' or 'split_below'
     width = 0.45,             -- width ratio for split_right
@@ -260,7 +260,7 @@ require("rest-master").setup({
 ### Project structure
 
 ```
-lua/rest-master/
+lua/super-rest-master/
 ├── init.lua          setup(), config defaults
 ├── commands.lua      :Rest* user commands
 ├── autocmds.lua      BufEnter handler, keymaps, fold setup

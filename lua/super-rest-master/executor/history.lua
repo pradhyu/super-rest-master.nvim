@@ -150,7 +150,7 @@ function M.clear_history(buf_name)
     vim.fn.delete(hist_root, "rf")
     vim.fn.mkdir(hist_root, "p")
     pcall(vim.fn.writefile, { "*" }, hist_root .. "/.gitignore")
-    vim.notify("rest-master: Cleared execution history (.rest-history/)", vim.log.levels.INFO)
+    vim.notify("super-rest-master: Cleared execution history (.rest-history/)", vim.log.levels.INFO)
   end
 end
 

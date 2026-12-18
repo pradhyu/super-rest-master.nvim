@@ -1,8 +1,8 @@
 -- Buffer-local settings for .http / .rest files
-if vim.b.did_ftplugin_rest_master then
+if vim.b.did_ftplugin_super_rest_master then
   return
 end
-vim.b.did_ftplugin_rest_master = true
+vim.b.did_ftplugin_super_rest_master = true
 
 vim.bo.commentstring = "# %s"
 vim.bo.textwidth     = 0

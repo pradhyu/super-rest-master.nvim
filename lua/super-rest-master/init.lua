@@ -1,33 +1,33 @@
----@class RestMasterConfig
----@field response RestMasterResponseConfig
----@field env RestMasterEnvConfig
----@field request RestMasterRequestConfig
----@field history RestMasterHistoryConfig
----@field ui RestMasterUIConfig
----@field dev RestMasterDevConfig
+---@class SuperRestMasterConfig
+---@field response SuperRestMasterResponseConfig
+---@field env SuperRestMasterEnvConfig
+---@field request SuperRestMasterRequestConfig
+---@field history SuperRestMasterHistoryConfig
+---@field ui SuperRestMasterUIConfig
+---@field dev SuperRestMasterDevConfig
 
----@class RestMasterResponseConfig
+---@class SuperRestMasterResponseConfig
 ---@field view 'split_right'|'split_below'
 ---@field width number
 
----@class RestMasterEnvConfig
+---@class SuperRestMasterEnvConfig
 ---@field default string
 ---@field files string[]
 
----@class RestMasterRequestConfig
+---@class SuperRestMasterRequestConfig
 ---@field timeout number
 ---@field follow_redirects boolean
 ---@field insecure boolean
 
----@class RestMasterHistoryConfig
+---@class SuperRestMasterHistoryConfig
 ---@field max_per_request number
 
----@class RestMasterUIConfig
+---@class SuperRestMasterUIConfig
 ---@field highlight_active_block boolean|{ request: boolean, response: boolean } Highlight background of active block in request/response
 ---@field flash_on_run boolean Flash request block when executed
 ---@field sync_scroll boolean|{ request_to_response: boolean, response_to_request: boolean }
 
----@class RestMasterDevConfig
+---@class SuperRestMasterDevConfig
 ---@field enabled boolean
 ---@field watch boolean
 ---@field notify_on_reload boolean
@@ -35,10 +35,10 @@
 
 local M = {}
 
----@type RestMasterConfig
+---@type SuperRestMasterConfig
 M._config = {}
 
----@type RestMasterConfig
+---@type SuperRestMasterConfig
 local defaults = {
   response = {
     view = "split_right",
@@ -111,21 +111,21 @@ function M.is_sync_scroll_enabled(direction)
   return true
 end
 
----@param opts? RestMasterConfig
+---@param opts? SuperRestMasterConfig
 function M.setup(opts)
   M._config = vim.tbl_deep_extend("force", vim.deepcopy(defaults), opts or {})
 
   -- Store globally for hot-reload to re-use the same config
-  _RestMasterLastConfig = M._config
+  _SuperRestMasterLastConfig = M._config
 
   -- Setup subsystems
-  require("rest-master.commands").setup()
-  require("rest-master.autocmds").setup()
-  require("rest-master.ui.highlight").setup_highlights()
+  require("super-rest-master.commands").setup()
+  require("super-rest-master.autocmds").setup()
+  require("super-rest-master.ui.highlight").setup_highlights()
 
   -- Dev mode file watcher
   if M._config.dev and M._config.dev.watch then
-    require("rest-master.dev").watch()
+    require("super-rest-master.dev").watch()
   end
 end
 

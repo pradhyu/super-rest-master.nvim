@@ -97,14 +97,14 @@ function M.show_chain()
   local bufnr = vim.api.nvim_get_current_buf()
   local file_path = vim.api.nvim_buf_get_name(bufnr)
   if file_path == "" then
-    vim.notify("rest-master: Current buffer has no file path", vim.log.levels.WARN)
+    vim.notify("super-rest-master: Current buffer has no file path", vim.log.levels.WARN)
     return
   end
 
   local base_info = M.get_merged_base(file_path)
   local lines = {}
   table.insert(lines, "╔════════════════════════════════════════════════════════════════╗")
-  table.insert(lines, "║   rest-master.nvim — _base.http Inheritance Chain              ║")
+  table.insert(lines, "║   super-rest-master.nvim — _base.http Inheritance Chain        ║")
   table.insert(lines, "╚════════════════════════════════════════════════════════════════╝")
   table.insert(lines, "")
   table.insert(lines, "Active Buffer: " .. vim.fn.fnamemodify(file_path, ":."))

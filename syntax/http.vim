@@ -1,5 +1,5 @@
 " Vim syntax file for .http and .rest files
-" Language: HTTP Request (rest-master.nvim)
+" Language: HTTP Request (super-rest-master.nvim)
 
 if exists("b:current_syntax")
   finish

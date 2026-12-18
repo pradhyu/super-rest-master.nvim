@@ -1,11 +1,11 @@
-local req_parser = require("rest-master.parser.request")
-local curl_exec  = require("rest-master.executor.curl")
-local extmarks   = require("rest-master.ui.extmarks")
-local workbench  = require("rest-master.ui.workbench")
-local highlight  = require("rest-master.ui.highlight")
-local history    = require("rest-master.executor.history")
-local test_exec  = require("rest-master.test.runner")
-local script_mod = require("rest-master.script.runner")
+local req_parser = require("super-rest-master.parser.request")
+local curl_exec  = require("super-rest-master.executor.curl")
+local extmarks   = require("super-rest-master.ui.extmarks")
+local workbench  = require("super-rest-master.ui.workbench")
+local highlight  = require("super-rest-master.ui.highlight")
+local history    = require("super-rest-master.executor.history")
+local test_exec  = require("super-rest-master.test.runner")
+local script_mod = require("super-rest-master.script.runner")
 
 local M = {}
 
@@ -63,12 +63,12 @@ local function resolve_dependencies(req, callback)
 
     local dep_req = find_request_by_slug(req.bufnr, dep_slug)
     if dep_req then
-      vim.notify("rest-master: Auto-executing dependency [" .. dep_slug .. "]...", vim.log.levels.INFO)
+      vim.notify("super-rest-master: Auto-executing dependency [" .. dep_slug .. "]...", vim.log.levels.INFO)
       M.execute_pipeline(dep_req, function()
         run_next_dep()
       end)
     else
-      vim.notify("rest-master: Warning: Dependency [" .. dep_slug .. "] not found in buffer", vim.log.levels.WARN)
+      vim.notify("super-rest-master: Warning: Dependency [" .. dep_slug .. "] not found in buffer", vim.log.levels.WARN)
       run_next_dep()
     end
   end
@@ -85,7 +85,7 @@ function M.execute_pipeline(req, callback)
     if req.pre_script then
       local pre_ok, pre_err = script_mod.run_pre_script(req.pre_script, req)
       if not pre_ok then
-        vim.notify("rest-master: " .. tostring(pre_err), vim.log.levels.WARN)
+        vim.notify("super-rest-master: " .. tostring(pre_err), vim.log.levels.WARN)
       end
     end
 
@@ -95,7 +95,7 @@ function M.execute_pipeline(req, callback)
       if req.post_script then
         local post_ok, post_err = script_mod.run_post_script(req.post_script, req, res)
         if not post_ok then
-          vim.notify("rest-master: " .. tostring(post_err), vim.log.levels.WARN)
+          vim.notify("super-rest-master: " .. tostring(post_err), vim.log.levels.WARN)
         end
       end
 
@@ -121,17 +121,17 @@ function M.run_at_cursor()
 
   local req, err = req_parser.get_request_at_cursor(bufnr, cursor_lnum)
   if not req then
-    vim.notify("rest-master: " .. (err or "No request found at cursor"), vim.log.levels.WARN)
+    vim.notify("super-rest-master: " .. (err or "No request found at cursor"), vim.log.levels.WARN)
     return
   end
 
   -- If @loop is defined on this request, execute via loop engine
   if req.loop then
-    require("rest-master.executor.loop").start_loop(req)
+    require("super-rest-master.executor.loop").start_loop(req)
     return
   end
 
-  local cfg = require("rest-master")._config or {}
+  local cfg = require("super-rest-master")._config or {}
   if cfg.ui and cfg.ui.flash_on_run then
     highlight.flash_block(bufnr, req.start_line, req.end_line, 250)
   end
@@ -164,7 +164,7 @@ function M.run_loop_at_cursor(interval_str, max_count)
 
   local req, err = req_parser.get_request_at_cursor(bufnr, cursor_lnum)
   if not req then
-    vim.notify("rest-master: " .. (err or "No request found at cursor"), vim.log.levels.WARN)
+    vim.notify("super-rest-master: " .. (err or "No request found at cursor"), vim.log.levels.WARN)
     return
   end
 
@@ -195,13 +195,13 @@ function M.run_loop_at_cursor(interval_str, max_count)
     req.loop.max_count = max_count
   end
 
-  require("rest-master.executor.loop").start_loop(req)
+  require("super-rest-master.executor.loop").start_loop(req)
 end
 
 ---Stop any active loop running on the current buffer
 function M.stop_loop()
   local bufnr = vim.api.nvim_get_current_buf()
-  require("rest-master.executor.loop").stop_loop(bufnr)
+  require("super-rest-master.executor.loop").stop_loop(bufnr)
 end
 
 ---Run all requests in the buffer sequentially and display all responses in the workbench
@@ -218,7 +218,7 @@ function M.run_all()
   end
 
   if #req_lines == 0 then
-    vim.notify("rest-master: No requests found in buffer", vim.log.levels.WARN)
+    vim.notify("super-rest-master: No requests found in buffer", vim.log.levels.WARN)
     return
   end
 
@@ -233,7 +233,7 @@ function M.run_all()
         M.run_all()
       end)
       vim.notify(
-        string.format("rest-master: Completed all %d requests in %dms", #results, total_duration_ms),
+        string.format("super-rest-master: Completed all %d requests in %dms", #results, total_duration_ms),
         vim.log.levels.INFO
       )
       return
@@ -294,7 +294,7 @@ function M.test_directory(dir_path)
   })
 
   if #http_files == 0 then
-    vim.notify("rest-master: No .http test files found in " .. dir_path, vim.log.levels.WARN)
+    vim.notify("super-rest-master: No .http test files found in " .. dir_path, vim.log.levels.WARN)
     return
   end
 
@@ -313,14 +313,14 @@ function M.test_directory(dir_path)
         vim.fn.setqflist(qf_list, "r")
         vim.cmd("copen")
         vim.notify(
-          string.format("rest-master: ✖ Batch tests finished: %d failed of %d assertions (%dms)", failed_assertions, all_assertions, total_ms),
+          string.format("super-rest-master: ✖ Batch tests finished: %d failed of %d assertions (%dms)", failed_assertions, all_assertions, total_ms),
           vim.log.levels.ERROR
         )
       else
         vim.fn.setqflist({}, "r")
         vim.cmd("cclose")
         vim.notify(
-          string.format("rest-master: ✔ All %d assertions passed across %d test files (%dms)", all_assertions, #http_files, total_ms),
+          string.format("super-rest-master: ✔ All %d assertions passed across %d test files (%dms)", all_assertions, #http_files, total_ms),
           vim.log.levels.INFO
         )
       end

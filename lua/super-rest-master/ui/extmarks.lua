@@ -1,6 +1,6 @@
 local M = {}
 
-local NS_NAME = "rest-master-badges"
+local NS_NAME = "super-rest-master-badges"
 local ns_id = vim.api.nvim_create_namespace(NS_NAME)
 
 M._timers = {}
@@ -202,7 +202,7 @@ function M.load_history_badges(bufnr)
   if buf_name == "" then return end
 
   local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
-  local history_mod = require("rest-master.executor.history")
+  local history_mod = require("super-rest-master.executor.history")
 
   for i, line in ipairs(lines) do
     if line:match("^###") then

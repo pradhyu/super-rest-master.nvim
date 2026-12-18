@@ -6,5 +6,5 @@
 
 # Default shared headers
 Accept: application/json
-X-Client: rest-master.nvim/1.0
+X-Client: super-rest-master.nvim/1.0
 X-Environment: development

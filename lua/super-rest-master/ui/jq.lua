@@ -8,7 +8,7 @@ M._history = {}
 ---@param callback fun(filtered_text: string)
 function M.prompt_filter(bufnr, raw_json, callback)
   if not raw_json or raw_json == "" then
-    vim.notify("rest-master: Response body is empty", vim.log.levels.WARN)
+    vim.notify("super-rest-master: Response body is empty", vim.log.levels.WARN)
     return
   end
 
