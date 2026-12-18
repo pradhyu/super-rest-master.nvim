@@ -15,6 +15,7 @@ local COMMANDS = {
   "RestToggle",
   "RestLoop",
   "RestStop",
+  "RestHelp",
 }
 
 local function safe_call(fn, ...)
@@ -172,6 +173,10 @@ function M.setup()
   vim.api.nvim_create_user_command("RestHistoryClear", function()
     safe_call(require("super-rest-master.executor.history").clear_history)
   end, { desc = "Clear .rest-history/ execution records" })
+
+  vim.api.nvim_create_user_command("RestHelp", function()
+    safe_call(require("super-rest-master.ui.cheatsheet").toggle)
+  end, { desc = "Open colorful SuperRestMaster interactive cheatsheet" })
 end
 
 return M

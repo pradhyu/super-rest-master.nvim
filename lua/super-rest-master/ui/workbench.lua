@@ -208,6 +208,10 @@ function M.get_or_create_window()
   -- Setup buffer-local keymaps
   local o = { buffer = bufnr, silent = true, noremap = true }
 
+  vim.keymap.set("n", "?", function()
+    require("super-rest-master.ui.cheatsheet").open()
+  end, vim.tbl_extend("force", o, { desc = "Open SuperRestMaster Help Cheatsheet" }))
+
   vim.keymap.set("n", "q", function()
     if M._winid and vim.api.nvim_win_is_valid(M._winid) then
       vim.api.nvim_win_close(M._winid, true)

@@ -170,6 +170,7 @@ local function set_http_keymaps(bufnr)
   map("<leader>rh", "<cmd>RestFileHistory<CR>",   "REST: Browse execution history for this file")
   map("<leader>rH", "<cmd>RestPickHistory<CR>",   "REST: Browse all project request history")
   map("<leader>re", "<cmd>RestPickEnv<CR>",       "REST: Switch environment")
+  map("<leader>r?", "<cmd>RestHelp<CR>",          "REST: Interactive Help Cheatsheet")
 
   -- Open referenced file in floating modal (F, gf, <leader>rF)
   map("F",          M.open_file_modal,           "REST: Open file under cursor in floating modal")
